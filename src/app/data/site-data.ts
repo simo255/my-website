@@ -139,6 +139,13 @@ export const portfolioData: Record<Language, PortfolioBundle> = {
         location: "Montréal, Québec, Canada · Hybride",
         start: "Sep 2026",
         current: true,
+        bullets: [
+          "Animer la planification des sprints, les revues, les rétrospectives et l'affinage du carnet pour deux équipes CloudOps et FinOps totalisant environ 15 à 16 personnes. Coordonner les suivis et aider à lever les obstacles.",
+          "Développer une solution qui centralise les demandes CloudOps et automatise le suivi des indicateurs de performance avec Power Automate, SharePoint, Excel et Office Scripts. L'améliorer avec les parties prenantes du produit et du projet.",
+          "Analyser des centaines de tickets Jira avec Power Query et Copilot pour repérer les problèmes récurrents, rendre visibles les contributions des équipes et élaborer des plans d'action avec elles.",
+          "Examiner les demandes de service FinOps et proposer des améliorations aux formulaires et aux processus de traitement pour réduire les demandes inutiles et clarifier les besoins des utilisateurs.",
+          "Concevoir et animer des ateliers GitHub Copilot pour harmoniser les pratiques d'équipe. Documenter les processus et les bonnes pratiques dans Confluence.",
+        ],
       },
       {
         employer: "Environnement et Changement climatique Canada",
@@ -476,6 +483,13 @@ export const portfolioData: Record<Language, PortfolioBundle> = {
         location: "Montréal, Québec, Canada · Hybrid",
         start: "Sep 2026",
         current: true,
+        bullets: [
+          "Facilitate sprint planning, reviews, retrospectives, and backlog refinement for two CloudOps and FinOps teams with about 15–16 members in total. Coordinate follow-ups and help resolve blockers.",
+          "Build an automated solution to consolidate CloudOps requests and enable KPI reporting using Power Automate, SharePoint, Excel, and Office Scripts. Refine it with product and project stakeholders.",
+          "Analyze hundreds of Jira service tickets with Power Query and Copilot to identify recurring issues, highlight team contributions, and support joint action planning.",
+          "Review FinOps service requests and propose improvements to intake forms and workflows to reduce unnecessary requests and clarify user needs.",
+          "Design and lead GitHub Copilot workshops to align team practices. Document workflows and guidance in Confluence.",
+        ],
       },
       {
         employer: "Environnement et Changement climatique Canada",
