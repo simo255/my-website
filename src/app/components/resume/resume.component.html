@@ -1,87 +1,414 @@
-<main id="main" tabindex="-1">
-  <section class="container hero" aria-labelledby="hero-heading">
+<main id="main">
+  <!-- HERO -->
+  <section id="top" class="container hero-section">
     <div class="hero-copy">
-      <p class="hero-role">{{ site.role }} <span aria-hidden="true">/</span> {{ ui.roleBadge }}</p>
-      <h1 id="hero-heading">Mohamed<br />Waridi Bennouna</h1>
-      <p class="hero-description">{{ site.tagline }}</p>
-      <div class="hero-actions">
-        <a routerLink="/" fragment="work" class="btn btn-primary">{{ ui.viewProjects }} <span aria-hidden="true">↘</span></a>
+      <p class="rise hero-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>{{ tr(copy.hero.pill) }}</span>
+      </p>
+
+      <h1 class="rise rise-2 hero-headline" [attr.lang]="lang">
+        {{ tr(copy.hero.headline) }}
+      </h1>
+
+      <p class="rise rise-3 hero-subtitle">
+        {{ tr(copy.hero.subtitle) }}
+      </p>
+
+      <div class="rise rise-4 hero-actions">
         <a
-          [href]="cvUrl"
+          class="btn btn-primary"
+          [href]="lang === 'fr' ? 'assets/resume-fr.pdf' : 'assets/resume-en.pdf'"
           target="_blank"
-          download="Mohamed_Waridi_Bennouna_CV.pdf"
-          class="btn btn-cv"
-          [attr.aria-label]="ui.downloadCv"
+          rel="noopener noreferrer"
+          download
         >
-          {{ ui.downloadCv }} <span aria-hidden="true">↓</span>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+          {{ tr(copy.hero.resumeBtn) }}
         </a>
-        <a [href]="'mailto:' + site.email" class="text-link">{{ ui.getInTouch }} <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-ghost" [href]="'mailto:' + site.email">{{ tr(copy.hero.emailBtn) }}</a>
+        <a class="btn btn-ghost" [href]="site.linkedin" target="_blank" rel="noopener noreferrer">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6.94 8.5v9.56H3.75V8.5h3.19ZM5.35 3.94a1.85 1.85 0 1 1 0 3.7 1.85 1.85 0 0 1 0-3.7ZM20.25 18.06h-3.18v-4.65c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.73h-3.18V8.5h3.05v1.3h.04c.43-.8 1.46-1.64 3.01-1.64 3.22 0 3.6 2.12 3.6 4.88v5.02Z"/>
+          </svg>
+          LinkedIn
+        </a>
+        <a class="btn btn-ghost" [href]="site.github" target="_blank" rel="noopener noreferrer">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.25A9.75 9.75 0 0 0 8.92 21.25c.49.09.67-.21.67-.47v-1.65c-2.72.59-3.29-1.31-3.29-1.31-.44-1.13-1.09-1.43-1.09-1.43-.89-.61.07-.6.07-.6.98.07 1.5 1.01 1.5 1.01.87 1.5 2.29 1.07 2.85.82.09-.64.34-1.07.62-1.32-2.17-.25-4.46-1.09-4.46-4.84 0-1.07.38-1.95 1.01-2.63-.1-.25-.44-1.25.1-2.6 0 0 .82-.26 2.68 1a9.2 9.2 0 0 1 4.88 0c1.86-1.26 2.68-1 2.68-1 .54 1.35.2 2.35.1 2.6.63.68 1.01 1.56 1.01 2.63 0 3.76-2.29 4.59-4.47 4.83.35.3.66.9.66 1.82v2.7c0 .26.18.57.68.47A9.75 9.75 0 0 0 12 2.25Z"/>
+          </svg>
+          GitHub
+        </a>
       </div>
     </div>
-    <aside class="current-work" aria-label="Current work and studies">
-      <div class="current-entry">
-        <p class="eyebrow">{{ ui.currentWork }}</p>
-        <p class="current-title">{{ site.role }}</p>
-        <p class="current-detail">{{ site.employer }} · {{ site.team }}</p>
-        <p class="current-date">{{ ui.present }}</p>
-      </div>
-      <div class="current-entry">
-        <p class="eyebrow">{{ ui.currentStudies }}</p>
-        <p class="current-title">{{ education[0].degree }}</p>
-        <p class="current-detail">{{ education[0].school }}</p>
-      </div>
-      <div class="profile-links">
-        <a [href]="site.github" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-        <a [href]="site.linkedin" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
-      </div>
+
+    <aside class="rise rise-4 snapshot-card">
+      <button type="button" class="snapshot-row" aria-haspopup="dialog" (click)="openOrganization('education')">
+        <img [src]="education[0].logo" alt="" />
+        <span><span>{{ tr(copy.snapshot.studies) }}</span>{{ tr(copy.snapshot.degree) }}</span>
+      </button>
+      <button type="button" class="snapshot-row" aria-haspopup="dialog" (click)="openExperience(experience[0])">
+        <img [src]="experience[0].logo" alt="" />
+        <span><span>{{ tr(copy.snapshot.latest) }}</span>{{ tr(experience[0].role) }} · {{ tr(experience[0].employer) }}</span>
+      </button>
+      <a *ngIf="multiBot" class="snapshot-row" [href]="multiBot.href" target="_blank" rel="noopener noreferrer">
+        <span class="snapshot-icon" aria-hidden="true">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.25A9.75 9.75 0 0 0 8.92 21.25c.49.09.67-.21.67-.47v-1.65c-2.72.59-3.29-1.31-3.29-1.31-.44-1.13-1.09-1.43-1.09-1.43-.89-.61.07-.6.07-.6.98.07 1.5 1.01 1.5 1.01.87 1.5 2.29 1.07 2.85.82.09-.64.34-1.07.62-1.32-2.17-.25-4.46-1.09-4.46-4.84 0-1.07.38-1.95 1.01-2.63-.1-.25-.44-1.25.1-2.6 0 0 .82-.26 2.68 1a9.2 9.2 0 0 1 4.88 0c1.86-1.26 2.68-1 2.68-1 .54 1.35.2 2.35.1 2.6.63.68 1.01 1.56 1.01 2.63 0 3.76-2.29 4.59-4.47 4.83.35.3.66.9.66 1.82v2.7c0 .26.18.57.68.47A9.75 9.75 0 0 0 12 2.25Z"/>
+          </svg>
+        </span>
+        <div><span>{{ tr(copy.snapshot.project) }}</span>multiBot · {{ multiBot.stars }} {{ lang === 'fr' ? 'étoiles' : 'stars' }} ↗</div>
+      </a>
     </aside>
+
+    <!-- Real Organization Logos Strip -->
+    <div class="orgs-strip">
+      <span class="orgs-label">{{ tr(copy.snapshot.orgsLabel) }}</span>
+      <div class="orgs-logos">
+        <button type="button" class="org-item" *ngFor="let org of organizations"
+          aria-haspopup="dialog" (click)="openOrganization(org.target)">
+          <span class="org-logo-frame">
+            <img [src]="org.logo" alt="" class="org-logo" />
+          </span>
+          <span class="org-name">{{ org.name }}</span>
+        </button>
+      </div>
+    </div>
   </section>
 
-  <section id="about" class="container section about-grid" aria-labelledby="about-heading">
-    <div><h2 id="about-heading">{{ ui.aboutHeading }}</h2><p class="about-caption">{{ site.focus }}</p></div>
-    <div class="about-copy"><p *ngFor="let paragraph of site.about">{{ paragraph }}</p><p>{{ ui.aboutExtra }}</p></div>
-  </section>
-
-  <section id="experience" class="container section" aria-labelledby="experience-heading">
-    <div class="section-heading"><h2 id="experience-heading">{{ ui.experienceHeading }}</h2><span class="section-aside">{{ ui.selectedRoles }}</span></div>
-    <div class="career-list">
-      <ng-container *ngFor="let job of experience">
-        <div *ngIf="!job.bullets?.length && !job.tracks?.length && !job.href" class="career-item career-summary">
-          <span class="career-date">{{ job.current ? ui.present : ui.previousRole }}</span>
-          <span class="career-title"><strong>{{ job.role }}</strong><span>{{ job.employer }}<ng-container *ngIf="job.team"> · {{ job.team }}</ng-container></span></span>
+  <!-- EXPERIENCE (Dramatic Dark Contrast Band) -->
+  <section id="experience" class="experience-band reveal">
+    <div class="container">
+      <div class="band-header">
+        <div class="band-lead">
+          <p class="band-eyebrow">{{ tr(copy.experience.eyebrow) }}</p>
+          <h2 class="band-title">{{ tr(copy.experience.title) }}</h2>
         </div>
-        <details *ngIf="job.bullets?.length || job.tracks?.length || job.href" class="career-item" [open]="job.current">
-          <summary>
-            <span class="career-date"><ng-container *ngIf="job.start && job.end; else jobStatus">{{ job.start }} — {{ job.end }}</ng-container><ng-template #jobStatus>{{ job.current ? ui.present : ui.previousRole }}</ng-template></span>
-            <span class="career-title"><strong>{{ job.role }}</strong><span>{{ job.employer }}<ng-container *ngIf="job.team"> · {{ job.team }}</ng-container></span></span>
-            <span class="career-toggle" aria-hidden="true">+</span>
-          </summary>
-          <div class="career-body">
-            <p *ngIf="job.location" class="career-location">{{ job.location }}</p>
-            <ul *ngIf="job.bullets"><li *ngFor="let bullet of job.bullets">{{ bullet }}</li></ul>
-            <div *ngFor="let track of job.tracks" class="career-track"><h3>{{ track.name }}</h3><p class="career-date">{{ track.start }} — {{ track.end }}</p><ul><li *ngFor="let bullet of track.bullets">{{ bullet }}</li></ul></div>
-            <a *ngIf="job.href" [href]="job.href" target="_blank" rel="noopener noreferrer" class="text-link">{{ job.employer }} <span aria-hidden="true">↗</span></a>
+        <span class="band-location">{{ tr(copy.experience.locationTag) }}</span>
+      </div>
+
+      <div class="experience-grid">
+        <article class="exp-card" [class.featured]="job.id === 'desjardins'" *ngFor="let job of experience">
+          <div class="exp-top">
+            <div class="exp-meta-row">
+              <span class="exp-badge" [class.exp-badge-current]="job.current">{{ tr(job.badge) }}</span>
+              <span class="exp-dates">{{ tr(job.start) }} — {{ tr(job.end) }}</span>
+            </div>
+
+            <div class="exp-title-row">
+              <div class="exp-titles">
+                <h3 class="exp-role">{{ tr(job.role) }}</h3>
+                <p class="exp-employer">{{ tr(job.employer) }}</p>
+              </div>
+              <span *ngIf="job.logo" class="exp-logo-box">
+                <img [src]="job.logo" [alt]="tr(job.employer)" class="exp-logo" />
+              </span>
+            </div>
+
+            <p class="exp-summary">{{ tr(job.summary) }}</p>
           </div>
-        </details>
-      </ng-container>
+
+          <div class="exp-footer">
+            <span class="exp-foot-meta">{{ tr(job.meta) }}</span>
+            <button type="button" class="exp-detail-btn" (click)="openExperience(job)">
+              {{ tr(copy.experience.viewDetails) }} →
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT & EDUCATION -->
+  <section id="about" class="container about-section reveal">
+    <div class="about-grid">
+      <div class="about-lead">
+        <p class="section-eyebrow">{{ tr(copy.about.eyebrow) }}</p>
+        <h2 class="section-title">{{ tr(copy.about.title) }}</h2>
+        <p class="about-body">{{ tr(copy.about.body) }}</p>
+
+        <div class="about-meta">
+          <div class="meta-line">
+            <span class="meta-key">{{ tr(copy.about.languagesLabel) }}</span>
+            <span class="meta-val">{{ tr(copy.about.languagesValue) }}</span>
+          </div>
+          <div class="meta-line">
+            <span class="meta-key">{{ tr(copy.about.interestsLabel) }}</span>
+            <span class="meta-val">{{ tr(copy.about.interestsValue) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <ng-container *ngTemplateOutlet="educationCards"></ng-container>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="container projects-section reveal">
+    <div class="section-header-row">
+      <div>
+        <p class="section-eyebrow">{{ tr(copy.projects.eyebrow) }}</p>
+        <h2 class="section-title">{{ tr(copy.projects.title) }}</h2>
+      </div>
+      <p class="section-subtitle">{{ tr(copy.projects.subtitle) }}</p>
     </div>
 
-    <div class="education-block"><h2>{{ ui.educationHeading }}</h2><div class="education-grid"><article *ngFor="let ed of education" class="education-card"><p class="career-date">{{ ed.dates }}</p><h3>{{ ed.school }}</h3><h4>{{ ed.degree }}</h4><p>{{ ed.summary }}</p><details *ngIf="ed.courses?.length" class="course-details"><summary>{{ ui.coursework }} <span aria-hidden="true">+</span></summary><ul><li *ngFor="let course of ed.courses">{{ course }}</li></ul></details></article></div></div>
-    <details class="toolbox"><summary>{{ ui.toolsHeading }} <span aria-hidden="true">+</span></summary><div *ngFor="let group of skillGroups" class="skill-row"><h3>{{ group.label }}</h3><p>{{ group.items.join(' · ') }}</p></div></details>
-  </section>
+    <div class="projects-grid">
+      <article class="project-card" *ngFor="let project of projects">
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-cat">{{ tr(project.category) }}</span>
+            <div class="project-meta-right">
+              <span *ngIf="project.stars" class="project-metric">
+                {{ project.stars }}★<ng-container *ngIf="project.forks"> · {{ project.forks }} forks</ng-container>
+              </span>
+              <span class="project-year">{{ tr(project.year) }}</span>
+            </div>
+          </div>
 
-  <section id="work" class="container section" aria-labelledby="work-heading">
-    <div class="section-heading"><h2 id="work-heading">{{ ui.workHeading }}</h2><a [href]="site.github" target="_blank" rel="noopener noreferrer" class="text-link">GitHub <span aria-hidden="true">↗</span></a></div>
-    <div class="project-list">
-      <article *ngFor="let project of featuredProjects" class="project-row">
-        <div class="project-info"><p class="project-year">{{ project.year }}</p><h3>{{ project.title }}</h3></div>
-        <div class="project-content"><p>{{ project.blurb }}</p><p class="project-stack">{{ project.tags.join(' / ') }}</p><details *ngIf="project.points?.length" class="project-details"><summary>{{ ui.projectDetails }} <span aria-hidden="true">+</span></summary><ul><li *ngFor="let point of project.points">{{ point }}</li></ul></details><a *ngIf="project.href" [href]="project.href" target="_blank" rel="noopener noreferrer" class="text-link" [attr.aria-label]="ui.viewProject + ': ' + project.title">{{ ui.viewProject }} <span aria-hidden="true">↗</span></a></div>
+          <div class="project-title-row">
+            <div class="project-title-group">
+              <span *ngIf="project.image" class="project-icon-box">
+                <img [src]="project.image" [alt]="tr(project.title)" class="project-icon" loading="lazy" />
+              </span>
+              <h3 class="project-title">{{ tr(project.title) }}</h3>
+            </div>
+            <a
+              *ngIf="project.href"
+              [href]="project.href"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="project-link"
+              [attr.aria-label]="tr(copy.projects.viewRepo)"
+            >
+              ↗
+            </a>
+          </div>
+
+          <p class="project-blurb">{{ tr(project.blurb) }}</p>
+        </div>
+
+        <div class="project-footer">
+          <div class="project-tags">
+            {{ project.tags.join(' · ') }}
+          </div>
+          <button
+            *ngIf="project.points?.en?.length"
+            type="button"
+            class="project-detail-btn"
+            (click)="openProject(project)"
+          >
+            {{ tr(copy.projects.viewDetails) }} →
+          </button>
+        </div>
       </article>
     </div>
-    <details class="other-projects"><summary>{{ ui.otherProjectsHeading }} <span aria-hidden="true">+</span></summary><div class="project-list"><article *ngFor="let project of moreProjects" class="project-row"><div class="project-info"><p class="project-year">{{ project.year }}</p><h3><a *ngIf="project.href; else plainTitle" [href]="project.href" target="_blank" rel="noopener noreferrer">{{ project.title }} <span aria-hidden="true">↗</span></a><ng-template #plainTitle>{{ project.title }}</ng-template></h3></div><div class="project-content"><p>{{ project.blurb }}</p><p class="project-stack">{{ project.tags.join(' / ') }}</p></div></article></div></details>
   </section>
 
-  <section class="container section writing-section" aria-labelledby="writing-heading"><div class="section-heading"><h2 id="writing-heading">{{ ui.writingHeading }}</h2><a routerLink="/blogs" class="text-link">{{ ui.allNotes }} <span aria-hidden="true">↗</span></a></div><div class="notes-list"><a *ngFor="let post of posts" [routerLink]="['/blogs', post.slug]" class="note-row"><span class="note-date">{{ formatDate(post.date) }}</span><h3>{{ post.title }}</h3><span class="note-arrow" aria-hidden="true">↗</span></a></div><p *ngIf="!posts.length" class="writing-empty">{{ ui.emptyNotes }} <a routerLink="/blogs" class="text-link">{{ ui.browseWriting }} <span aria-hidden="true">↗</span></a></p></section>
+  <!-- WRITING & CORE STACK -->
+  <section id="writing" class="writing-stack-band reveal">
+    <div class="container writing-stack-grid">
+      <div class="writing-col">
+        <div class="col-header">
+          <div>
+            <p class="section-eyebrow">{{ tr(copy.writing.eyebrow) }}</p>
+            <h2 class="col-title">{{ tr(copy.writing.title) }}</h2>
+          </div>
+          <a routerLink="/blogs" class="all-link">{{ tr(copy.writing.allWriting) }} →</a>
+        </div>
 
-  <section id="contact" class="container contact-section" aria-labelledby="contact-heading"><div><h2 id="contact-heading">{{ ui.contactHeading }}</h2><p>{{ ui.contactSub }}</p><a [href]="'mailto:' + site.email" class="contact-email">{{ site.email }} <span aria-hidden="true">↗</span></a></div><div class="contact-socials"><a [href]="site.github" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a [href]="site.linkedin" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a><a [href]="site.phoneHref">{{ site.phone }}</a></div></section>
+        <ul class="notes-list">
+          <li *ngFor="let post of posts">
+            <a [routerLink]="['/blogs', post.slug]" class="note-row">
+              <div class="note-main">
+                <h3 class="note-title">{{ post.title }}</h3>
+                <p class="note-excerpt">{{ post.excerpt }}</p>
+              </div>
+              <span class="note-date">{{ formatDate(post.date) }}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="stack-col">
+        <div>
+          <p class="section-eyebrow">{{ tr(copy.stack.eyebrow) }}</p>
+          <h2 class="col-title">{{ tr(copy.stack.title) }}</h2>
+        </div>
+
+        <div class="stack-grid">
+          <div class="stack-card" *ngFor="let group of skillGroups">
+            <p class="stack-label">{{ tr(group.label) }}</p>
+            <p class="stack-items">{{ group.items.join(', ') }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ng-template #educationCards>
+      <div class="edu-stack">
+        <article class="edu-card" *ngFor="let ed of education">
+          <div class="edu-card-header">
+            <div class="edu-brand">
+              <span class="edu-logo-box">
+                <img [src]="ed.logo" [alt]="ed.school" class="edu-logo" />
+              </span>
+              <div class="edu-titles">
+                <h3 class="edu-school">{{ ed.school }}</h3>
+                <p class="edu-degree">{{ tr(ed.degree) }}</p>
+              </div>
+            </div>
+            <span class="date-pill" [class.date-pill-active]="ed.current">{{ tr(ed.dates) }}</span>
+          </div>
+
+          <p class="edu-summary">{{ tr(ed.summary) }}</p>
+
+          <div *ngIf="ed.courses && ed.courses.length > 0" class="courses-block">
+            <button type="button" class="courses-toggle" (click)="toggleCourses()">
+              <span>{{ showCourses ? tr(copy.about.hideCourses) : tr(copy.about.viewCourses) + ' (' + ed.courses.length + ')' }}</span>
+              <svg class="chevron" [class.open]="showCourses" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+
+            <div *ngIf="showCourses" class="courses-grid">
+              <div class="course-item" *ngFor="let course of ed.courses">
+                <span class="course-dot" aria-hidden="true"></span>
+                <span>{{ course }}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+  </ng-template>
+
+  <dialog *ngIf="selectedExperience || showEducation" #organizationDialog
+    class="organization-dialog" aria-labelledby="organization-title"
+    (click)="organizationDialog.close()" (close)="closeOrganization()">
+    <div *ngIf="selectedExperience as job; else schoolDetails" class="modal-panel" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span *ngIf="job.logo" class="modal-logo-box">
+            <img [src]="job.logo" [alt]="tr(job.employer)" class="modal-logo" />
+          </span>
+          <div>
+            <p class="modal-dates">{{ tr(job.start) }} — {{ tr(job.end) }} · {{ tr(job.location) }}</p>
+            <h2 class="modal-role" id="organization-title">{{ tr(job.role) }}</h2>
+            <p class="modal-employer">{{ tr(job.employer) }}</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" (click)="organizationDialog.close()" [attr.aria-label]="tr(copy.experience.close)">
+          ✕
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <ul *ngIf="job.bullets" class="modal-bullets">
+          <li *ngFor="let item of job.bullets[lang]">
+            <span class="bullet-dot" aria-hidden="true"></span>
+            <span>{{ item }}</span>
+          </li>
+        </ul>
+
+        <div *ngFor="let track of job.tracks" class="modal-track">
+          <div class="modal-track-header">
+            <h3 class="modal-track-title">{{ tr(track.name) }}</h3>
+            <span class="modal-track-dates">{{ tr(track.start) }} — {{ tr(track.end) }}</span>
+          </div>
+          <ul class="modal-bullets">
+            <li *ngFor="let item of track.bullets[lang]">
+              <span class="bullet-dot" aria-hidden="true"></span>
+              <span>{{ item }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <a
+          *ngIf="job.href"
+          [href]="job.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost btn-sm"
+        >
+          {{ tr(copy.experience.externalLink) }} ↗
+        </a>
+        <button type="button" class="btn btn-primary btn-sm" (click)="organizationDialog.close()">
+          {{ tr(copy.experience.close) }}
+        </button>
+      </div>
+    </div>
+    <ng-template #schoolDetails>
+      <div class="modal-panel" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2 class="modal-role" id="organization-title">{{ education[0].school }}</h2>
+          <button type="button" class="modal-close" (click)="organizationDialog.close()"
+            [attr.aria-label]="tr(copy.experience.close)">×</button>
+        </div>
+        <div class="modal-body">
+          <ng-container *ngTemplateOutlet="educationCards"></ng-container>
+        </div>
+      </div>
+    </ng-template>
+  </dialog>
+
+  <!-- PROJECT DETAIL MODAL -->
+  <div
+    *ngIf="selectedProject as project"
+    class="modal-backdrop"
+    (click)="closeProject()"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="tr(project.title)"
+  >
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div>
+            <p class="modal-dates">
+              {{ tr(project.category) }} · {{ tr(project.year) }}
+              <ng-container *ngIf="project.stars"> · {{ project.stars }}★</ng-container>
+              <ng-container *ngIf="project.forks"> · {{ project.forks }} forks</ng-container>
+            </p>
+            <h2 class="modal-role">{{ tr(project.title) }}</h2>
+            <p class="modal-employer">{{ project.tags.join(' · ') }}</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" (click)="closeProject()" [attr.aria-label]="tr(copy.experience.close)">
+          ✕
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="project-modal-blurb">{{ tr(project.blurb) }}</p>
+        <ul *ngIf="project.points" class="modal-bullets">
+          <li *ngFor="let item of project.points[lang]">
+            <span class="bullet-dot" aria-hidden="true"></span>
+            <span>{{ item }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="modal-footer">
+        <a
+          *ngIf="project.href"
+          [href]="project.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost btn-sm"
+        >
+          {{ tr(copy.projects.openRepo) }} ↗
+        </a>
+        <button type="button" class="btn btn-primary btn-sm" (click)="closeProject()">
+          {{ tr(copy.experience.close) }}
+        </button>
+      </div>
+    </div>
+  </div>
 </main>

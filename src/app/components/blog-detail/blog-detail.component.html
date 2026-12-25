@@ -1,25 +1,10 @@
-<main
-  id="main"
-  tabindex="-1"
-  class="article-container"
-  *ngIf="!loading && blog"
->
+<main id="main" class="article-container" *ngIf="!loading && blog">
   <a routerLink="/blogs" class="back-link">
-    <svg
-      class="back-icon"
-      aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.75"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
+    <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="m12 19-7-7 7-7" />
       <path d="M19 12H5" />
     </svg>
-    Writing
+    {{ tr(copy.writing.backToWriting) }}
   </a>
 
   <p class="article-meta">
@@ -36,28 +21,20 @@
   </article>
 
   <aside *ngIf="others.length > 0" class="more-articles">
-    <p class="more-heading">More</p>
+    <p class="more-heading">{{ tr(copy.writing.more) }}</p>
     <ul class="more-links">
       <li *ngFor="let b of others">
-        <a [routerLink]="['/blogs', b.slug]" class="other-title">
-          {{ b.title }}
+        <a [routerLink]="['/blogs', b.slug]" class="other-card">
+          <span class="other-title">{{ b.title }}</span>
+          <span class="other-date">{{ formatDate(b.date) }}</span>
         </a>
       </li>
     </ul>
   </aside>
 </main>
 
-<main
-  id="main"
-  tabindex="-1"
-  class="not-found-container"
-  *ngIf="!loading && !blog"
->
-  <h1 class="not-found-title">Article not found</h1>
-  <p class="not-found-desc">That note does not exist.</p>
-  <a routerLink="/blogs" class="not-found-link">Back to writing</a>
-</main>
-
-<main id="main" tabindex="-1" class="article-container" *ngIf="loading">
-  <p role="status">Loading note…</p>
+<main id="main" class="not-found-container" *ngIf="!loading && !blog">
+  <h1 class="not-found-title">{{ tr(copy.writing.notFoundTitle) }}</h1>
+  <p class="not-found-desc">{{ tr(copy.writing.notFoundDesc) }}</p>
+  <a routerLink="/blogs" class="btn btn-primary btn-sm">{{ tr(copy.writing.backToWriting) }}</a>
 </main>

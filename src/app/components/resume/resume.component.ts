@@ -1,9 +1,21 @@
-import { Component, OnInit, inject, computed } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, ViewChild, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { getPortfolioData } from '../../data/site-data';
-import { LanguageService } from '../../services/language.service';
+import {
+  site,
+  uiCopy,
+  organizations,
+  education,
+  experience,
+  projects,
+  skillGroups,
+  Experience,
+  Project,
+  LocalizedText,
+  t,
+} from '../../data/site-data';
 import { BlogService } from '../../services/blogs.service';
+import { LanguageService } from '../../services/language.service';
 import { Blog } from '../../interface/blog.model';
 
 @Component({
@@ -13,39 +25,127 @@ import { Blog } from '../../interface/blog.model';
   templateUrl: './resume.component.html',
   styleUrl: './resume.component.scss',
 })
-export class ResumeComponent implements OnInit {
-  private readonly langService = inject(LanguageService);
-  private readonly blogService = inject(BlogService);
-
-  readonly currentData = computed(() => getPortfolioData(this.langService.lang()));
-
-  get site() { return this.currentData().site; }
-  get experience() { return this.currentData().experience; }
-  get featuredProjects() { return this.currentData().featuredProjects; }
-  get moreProjects() { return this.currentData().moreProjects; }
-  get education() { return this.currentData().education; }
-  get skillGroups() { return this.currentData().skillGroups; }
-  get ui() { return this.currentData().ui; }
+export class ResumeComponent implements OnInit, AfterViewInit, OnDestroy {
+  readonly site = site;
+  readonly copy = uiCopy;
+  readonly organizations = organizations;
+  readonly education = education;
+  readonly experience = experience;
+  readonly projects = projects;
+  readonly skillGroups = skillGroups;
+  readonly langService = inject(LanguageService);
 
   posts: Blog[] = [];
+  showCourses = false;
+  showEducation = false;
+
+  @ViewChild('organizationDialog')
+  set organizationDialog(ref: ElementRef<HTMLDialogElement> | undefined) {
+    ref?.nativeElement.showModal();
+  }
+
+  selectedExperience: Experience | null = null;
+  selectedProject: Project | null = null;
+  readonly multiBot = projects.find(project => project.title.en === 'multiBot');
+
+  private revealObserver?: IntersectionObserver;
+
+  constructor(private blogService: BlogService) {}
+
+  get lang() {
+    return this.langService.lang();
+  }
+
+  tr(value: LocalizedText): string {
+    return t(value, this.lang);
+  }
 
   async ngOnInit(): Promise<void> {
     this.posts = await this.blogService.getAll();
   }
 
-  formatDate(iso: string): string {
-    return this.blogService.formatDate(iso);
+  ngAfterViewInit(): void {
+    this.setupScrollReveal();
   }
 
-  get cvUrl(): string {
-    return this.langService.lang() === 'en'
-      ? 'assets/Mohamed_Waridi_Bennouna_CV_EN.pdf'
-      : 'assets/Mohamed_Waridi_Bennouna_CV_FR.pdf';
+  ngOnDestroy(): void {
+    this.revealObserver?.disconnect();
+    this.unlockBodyScroll();
   }
 
-  printResume(): void {
-    if (typeof window !== 'undefined') {
-      window.open(this.cvUrl, '_blank');
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.selectedProject) {
+      this.closeProject();
     }
+  }
+
+  toggleCourses(): void {
+    this.showCourses = !this.showCourses;
+  }
+
+  openOrganization(target: string): void {
+    if (target === 'education') {
+      this.showEducation = true;
+      document.body.style.overflow = 'hidden';
+      return;
+    }
+    const job = this.experience.find(item => item.id === target);
+    if (job) this.openExperience(job);
+  }
+
+  openExperience(job: Experience): void {
+    this.selectedExperience = job;
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  closeOrganization(): void {
+    this.showEducation = false;
+    this.selectedExperience = null;
+    this.unlockBodyScroll();
+  }
+
+  openProject(project: Project): void {
+    this.selectedProject = project;
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  closeProject(): void {
+    this.selectedProject = null;
+    this.unlockBodyScroll();
+  }
+
+  private unlockBodyScroll(): void {
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = '';
+    }
+  }
+
+  formatDate(iso: string): string {
+    return this.blogService.formatDate(iso, this.lang === 'fr' ? 'fr-CA' : 'en-CA');
+  }
+
+  private setupScrollReveal(): void {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const targets = document.querySelectorAll('.reveal');
+    if (targets.length === 0) return;
+
+    this.revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            this.revealObserver?.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.01, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    targets.forEach((el) => this.revealObserver?.observe(el));
   }
 }

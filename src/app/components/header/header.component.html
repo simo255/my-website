@@ -1,43 +1,72 @@
-<header class="site-header">
-  <div class="container header-inner">
-    <a routerLink="/" class="brand" aria-label="Mohamed Waridi Bennouna home">
-      <span class="monogram" aria-hidden="true">MB</span>
-
+<header class="site-header" (keydown.escape)="menuOpen && menuButton.focus(); menuOpen = false"
+  (focusout)="!header.contains($any($event.relatedTarget)) && (menuOpen = false)" #header>
+  <div class="header-container">
+    <a routerLink="/" class="brand-link" (click)="menuOpen = false; activeSection = ''">
+      <span class="brand-badge" aria-hidden="true">MB</span>
+      <span class="brand-text">{{ site.name }}</span>
     </a>
-    <nav aria-label="Main navigation">
-      <a routerLink="/" fragment="about">{{ ui.navAbout }}</a>
-      <a routerLink="/" fragment="experience">{{ ui.navExperience }}</a>
-      <a routerLink="/" fragment="work">{{ ui.navWork }}</a>
-      <a
-        routerLink="/blogs"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        >{{ ui.navWriting }}</a
-      >
-      <a routerLink="/" fragment="contact" class="nav-contact"
-        >{{ ui.navContact }} <span aria-hidden="true">↗</span></a
-      >
-    </nav>
-    <div class="lang-switch" role="group" aria-label="Language selection">
+
+    <div class="header-right">
       <button
         type="button"
-        class="lang-btn"
-        [class.active]="currentLang === 'fr'"
-        (click)="switchLang('fr')"
-        aria-label="Passer en français"
+        class="theme-toggle"
+        (click)="themeService.toggle()"
+        [attr.aria-label]="themeService.resolvedTheme() === 'dark' ? (lang === 'fr' ? 'Passer en mode clair' : 'Switch to light theme') : (lang === 'fr' ? 'Passer en mode sombre' : 'Switch to dark theme')"
+        [title]="themeService.resolvedTheme() === 'dark' ? (lang === 'fr' ? 'Mode clair' : 'Light mode') : (lang === 'fr' ? 'Mode sombre' : 'Dark mode')"
       >
-        FR
+        <svg *ngIf="themeService.resolvedTheme() === 'light'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <svg *ngIf="themeService.resolvedTheme() === 'dark'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 6.66-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
       </button>
-      <span class="lang-divider" aria-hidden="true">/</span>
-      <button
-        type="button"
-        class="lang-btn"
-        [class.active]="currentLang === 'en'"
-        (click)="switchLang('en')"
-        aria-label="Switch to English"
-      >
-        EN
+
+      <div class="lang-toggle" role="group" aria-label="Language switcher">
+        <button
+          type="button"
+          class="lang-btn"
+          [class.active]="lang === 'en'"
+          (click)="langService.setLang('en')"
+        >
+          EN
+        </button>
+        <button
+          type="button"
+          class="lang-btn"
+          [class.active]="lang === 'fr'"
+          (click)="langService.setLang('fr')"
+        >
+          FR
+        </button>
+      </div>
+
+      <button #menuButton class="menu-toggle" type="button" aria-controls="navigation"
+        [attr.aria-expanded]="menuOpen" aria-label="Menu" (click)="menuOpen = !menuOpen">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path [attr.d]="menuOpen ? 'M5 5L19 19M19 5L5 19' : 'M3 6H21M3 12H21M3 18H21'" />
+        </svg>
       </button>
+      <a [href]="'mailto:' + site.email" class="btn btn-primary btn-sm header-cta">
+        {{ tr(copy.nav.contactCta) }}
+      </a>
     </div>
+
+    <nav id="navigation" class="nav" [class.open]="menuOpen" (click)="menuOpen = false"
+      [attr.aria-label]="lang === 'fr' ? 'Navigation principale' : 'Primary navigation'">
+      <a routerLink="/" fragment="experience" class="nav-link" [class.active]="activeSection === 'experience' && !isBlogRoute">
+        {{ tr(copy.nav.experience) }}
+      </a>
+      <a routerLink="/" fragment="about" class="nav-link" [class.active]="activeSection === 'about' && !isBlogRoute">
+        {{ tr(copy.nav.about) }}
+      </a>
+      <a routerLink="/" fragment="projects" class="nav-link" [class.active]="activeSection === 'projects' && !isBlogRoute">
+        {{ tr(copy.nav.projects) }}
+      </a>
+      <a routerLink="/blogs" class="nav-link" [class.active]="isBlogRoute || activeSection === 'writing'">
+        {{ tr(copy.nav.writing) }}
+      </a>
+    </nav>
   </div>
 </header>

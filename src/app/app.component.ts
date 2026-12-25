@@ -1,9 +1,9 @@
-import { Component, inject, computed } from '@angular/core';
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { HeaderComponent } from './components/header/header.component';
-import { getPortfolioData } from './data/site-data';
 import { LanguageService } from './services/language.service';
+import { site, uiCopy, t } from './data/site-data';
 
 @Component({
   selector: 'app-root',
@@ -13,25 +13,26 @@ import { LanguageService } from './services/language.service';
   styleUrls: ['./app.component.scss'],
 })
 export class AppComponent {
-  private readonly langService = inject(LanguageService);
-  private readonly document = inject(DOCUMENT);
+  readonly site = site;
+  readonly copy = uiCopy;
+  readonly langService = inject(LanguageService);
+  copied = false;
 
-  readonly currentData = computed(() => getPortfolioData(this.langService.lang()));
-
-  get site() {
-    return this.currentData().site;
+  get lang() {
+    return this.langService.lang();
   }
 
-  get ui() {
-    return this.currentData().ui;
+  tr(value: { en: string; fr: string }): string {
+    return t(value, this.lang);
   }
 
-  year = new Date().getFullYear();
-
-  focusMain(event: Event): void {
-    event.preventDefault();
-    const main = this.document.getElementById('main');
-    main?.focus({ preventScroll: true });
-    main?.scrollIntoView({ block: 'start' });
+  async copyEmail(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.site.email);
+      this.copied = true;
+      setTimeout(() => (this.copied = false), 2200);
+    } catch {
+      window.location.href = `mailto:${this.site.email}`;
+    }
   }
 }

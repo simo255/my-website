@@ -1,14 +1,32 @@
-<a href="#main" class="sr-only skip-link" (click)="focusMain($event)"
-  >Skip to content</a
->
+<a href="#main" class="sr-only">{{ tr(copy.skipToContent) }}</a>
 <app-header></app-header>
 <router-outlet></router-outlet>
-<footer class="site-footer">
-  <div class="container footer-container">
-    <p class="footer-brand">© {{ year }} {{ site.name }}</p>
-    <p class="footer-role">{{ ui.builtWith }}</p>
-    <a href="#main" class="text-link" (click)="focusMain($event)"
-      >{{ ui.backToTop }} <span aria-hidden="true">↑</span></a
-    >
+
+<footer id="contact" class="site-footer">
+  <div class="footer-container">
+    <div class="footer-top">
+      <div class="footer-lead">
+        <h2 class="footer-title">{{ tr(copy.contact.title) }}</h2>
+        <p class="footer-desc">{{ tr(copy.contact.desc) }}</p>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn btn-primary" (click)="copyEmail()">
+          <ng-container *ngIf="!copied">{{ site.email }}</ng-container>
+          <ng-container *ngIf="copied">✓ {{ tr(copy.hero.copied) }}!</ng-container>
+        </button>
+        <a class="btn btn-ghost" [href]="site.phoneHref">
+          {{ site.phone }}
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span class="footer-meta">© 2026 {{ site.fullName }} · {{ site.location }}</span>
+      <div class="footer-links">
+        <a [href]="site.github" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a [href]="site.linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="#top">{{ tr(copy.contact.backToTop) }} ↑</a>
+      </div>
+    </div>
   </div>
 </footer>

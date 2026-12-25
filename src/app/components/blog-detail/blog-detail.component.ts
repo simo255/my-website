@@ -1,10 +1,12 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MarkdownModule } from 'ngx-markdown';
 import { Subscription } from 'rxjs';
 import { BlogService } from '../../services/blogs.service';
+import { LanguageService } from '../../services/language.service';
 import { Blog } from '../../interface/blog.model';
+import { uiCopy, t } from '../../data/site-data';
 
 @Component({
   selector: 'app-blog-detail',
@@ -14,6 +16,8 @@ import { Blog } from '../../interface/blog.model';
   styleUrl: './blog-detail.component.scss',
 })
 export class BlogDetailComponent implements OnInit, OnDestroy {
+  readonly copy = uiCopy;
+  readonly langService = inject(LanguageService);
   blog: Blog | null = null;
   others: Blog[] = [];
   loading = true;
@@ -23,6 +27,14 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private blogService: BlogService
   ) {}
+
+  get lang() {
+    return this.langService.lang();
+  }
+
+  tr(value: { en: string; fr: string }): string {
+    return t(value, this.lang);
+  }
 
   ngOnInit(): void {
     this.routeSub = this.route.paramMap.subscribe(async (params) => {
@@ -46,6 +58,6 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
   }
 
   formatDate(iso: string): string {
-    return this.blogService.formatDate(iso);
+    return this.blogService.formatDate(iso, this.lang === 'fr' ? 'fr-CA' : 'en-CA');
   }
 }

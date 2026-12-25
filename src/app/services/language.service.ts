@@ -1,38 +1,35 @@
-import { Injectable, signal, effect } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
-export type Language = 'en' | 'fr';
+export type Lang = 'en' | 'fr';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class LanguageService {
-  readonly lang = signal<Language>(this.getInitialLang());
+  private readonly storageKey = 'mb-site-lang';
+  readonly lang = signal<Lang>(this.loadInitialLang());
 
-  constructor() {
-    effect(() => {
-      const current = this.lang();
-      if (typeof window !== 'undefined' && window.localStorage) {
-        localStorage.setItem('portfolio_lang', current);
-        document.documentElement.lang = current;
-      }
-    });
-  }
-
-  private getInitialLang(): Language {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const saved = localStorage.getItem('portfolio_lang') as Language;
-      if (saved === 'fr' || saved === 'en') return saved;
-      const browserLang = navigator.language?.slice(0, 2);
-      if (browserLang === 'en') return 'en';
+  private loadInitialLang(): Lang {
+    try {
+      const saved = localStorage.getItem(this.storageKey);
+      if (saved === 'en' || saved === 'fr') return saved;
+    } catch {
+      // ignore storage errors
     }
-    return 'fr';
+    return 'en';
   }
 
-  setLang(lang: Language) {
-    this.lang.set(lang);
+  setLang(next: Lang): void {
+    this.lang.set(next);
+    try {
+      localStorage.setItem(this.storageKey, next);
+    } catch {
+      // ignore storage errors
+    }
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = next;
+    }
   }
 
-  toggle() {
-    this.lang.set(this.lang() === 'fr' ? 'en' : 'fr');
+  toggle(): void {
+    this.setLang(this.lang() === 'en' ? 'fr' : 'en');
   }
 }

@@ -1,8 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { BlogService } from '../../services/blogs.service';
+import { LanguageService } from '../../services/language.service';
 import { Blog } from '../../interface/blog.model';
+import { uiCopy, t } from '../../data/site-data';
 
 @Component({
   selector: 'app-blogs',
@@ -12,17 +14,25 @@ import { Blog } from '../../interface/blog.model';
   styleUrl: './blogs.component.scss',
 })
 export class BlogsComponent implements OnInit {
+  readonly copy = uiCopy;
+  readonly langService = inject(LanguageService);
   blogs: Blog[] = [];
-  loading = true;
 
   constructor(private blogService: BlogService) {}
 
+  get lang() {
+    return this.langService.lang();
+  }
+
+  tr(value: { en: string; fr: string }): string {
+    return t(value, this.lang);
+  }
+
   async ngOnInit(): Promise<void> {
     this.blogs = await this.blogService.getAll();
-    this.loading = false;
   }
 
   formatDate(iso: string): string {
-    return this.blogService.formatDate(iso);
+    return this.blogService.formatDate(iso, this.lang === 'fr' ? 'fr-CA' : 'en-CA');
   }
 }
