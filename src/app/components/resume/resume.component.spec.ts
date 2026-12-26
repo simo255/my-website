@@ -20,7 +20,7 @@ describe('ResumeComponent', () => {
           provide: BlogService,
           useValue: {
             getAll: () => Promise.resolve([]),
-            formatDate: () => '1 Jan 2026',
+            formatDate: (iso: string) => iso,
           },
         },
       ],
@@ -87,6 +87,18 @@ describe('ResumeComponent', () => {
     expect(new Set(controlIds).size).toBe(2);
     controlIds.forEach((id) => {
       expect(el.querySelectorAll(`#${id}`).length).toBe(1);
+    });
+  });
+
+  it('should render organization strip buttons at full opacity at rest', () => {
+    const orgItems = fixture.nativeElement.querySelectorAll('.org-item') as NodeListOf<HTMLElement>;
+    expect(orgItems.length).toBe(component.organizations.length);
+
+    orgItems.forEach((button) => {
+      expect(getComputedStyle(button).opacity).toBe('1');
+      const orgName = button.querySelector('.org-name') as HTMLElement | null;
+      expect(orgName).toBeTruthy();
+      expect(getComputedStyle(orgName!).opacity).toBe('1');
     });
   });
 });

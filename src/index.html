@@ -15,6 +15,14 @@
       }
     } catch {}
   </script>
+  <script>
+    try {
+      const savedLang = localStorage.getItem('mb-site-lang');
+      if (savedLang === 'en' || savedLang === 'fr') {
+        document.documentElement.lang = savedLang;
+      }
+    } catch {}
+  </script>
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1014" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
