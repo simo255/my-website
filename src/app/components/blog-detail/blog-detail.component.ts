@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, RouterModule, TitleStrategy } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { MarkdownModule } from 'ngx-markdown';
+import { MarkdownModule, provideMarkdown } from 'ngx-markdown';
 import { Subscription } from 'rxjs';
 import { BlogService } from '../../services/blogs.service';
 import { LanguageService } from '../../services/language.service';
@@ -13,6 +13,7 @@ import { uiCopy, t } from '../../data/site-data';
   selector: 'app-blog-detail',
   standalone: true,
   imports: [CommonModule, RouterModule, MarkdownModule],
+  providers: [provideMarkdown()],
   templateUrl: './blog-detail.component.html',
   styleUrl: './blog-detail.component.scss',
 })
