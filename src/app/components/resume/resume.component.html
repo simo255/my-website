@@ -48,11 +48,11 @@
 
     <aside class="rise rise-4 snapshot-card">
       <button type="button" class="snapshot-row" aria-haspopup="dialog" (click)="openOrganization('education')">
-        <img [src]="education[0].logo" alt="" />
+        <img [src]="education[0].logo" alt="" width="40" height="40" decoding="async" />
         <span><span>{{ tr(copy.snapshot.studies) }}</span>{{ tr(copy.snapshot.degree) }}</span>
       </button>
       <button type="button" class="snapshot-row" aria-haspopup="dialog" (click)="openExperience(experience[0])">
-        <img [src]="experience[0].logo" alt="" />
+        <img [src]="experience[0].logo" alt="" width="40" height="40" decoding="async" />
         <span><span>{{ tr(copy.snapshot.latest) }}</span>{{ tr(experience[0].role) }} · {{ tr(experience[0].employer) }}</span>
       </button>
       <a *ngIf="multiBot" class="snapshot-row" [href]="multiBot.href" target="_blank" rel="noopener noreferrer">
@@ -72,7 +72,7 @@
         <button type="button" class="org-item" *ngFor="let org of organizations"
           aria-haspopup="dialog" (click)="openOrganization(org.target)">
           <span class="org-logo-frame">
-            <img [src]="org.logo" alt="" class="org-logo" />
+            <img [src]="org.logo" alt="" class="org-logo" width="26" height="20" decoding="async" />
           </span>
           <span class="org-name">{{ org.name }}</span>
         </button>
@@ -105,7 +105,7 @@
                 <p class="exp-employer">{{ tr(job.employer) }}</p>
               </div>
               <span *ngIf="job.logo" class="exp-logo-box">
-                <img [src]="job.logo" [alt]="tr(job.employer)" class="exp-logo" />
+                <img [src]="job.logo" [alt]="tr(job.employer)" class="exp-logo" width="40" height="28" loading="lazy" decoding="async" />
               </span>
             </div>
 
@@ -256,7 +256,7 @@
           <div class="edu-card-header">
             <div class="edu-brand">
               <span class="edu-logo-box">
-                <img [src]="ed.logo" [alt]="ed.school" class="edu-logo" />
+                <img [src]="ed.logo" [alt]="ed.school" class="edu-logo" width="30" height="30" loading="lazy" decoding="async" />
               </span>
               <div class="edu-titles">
                 <h3 class="edu-school">{{ ed.school }}</h3>
@@ -294,7 +294,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <span *ngIf="job.logo" class="modal-logo-box">
-            <img [src]="job.logo" [alt]="tr(job.employer)" class="modal-logo" />
+            <img [src]="job.logo" [alt]="tr(job.employer)" class="modal-logo" width="31" height="31" decoding="async" />
           </span>
           <div>
             <p class="modal-dates">{{ tr(job.start) }} — {{ tr(job.end) }} · {{ tr(job.location) }}</p>
