@@ -1,4 +1,4 @@
-import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { debounceTime, filter, fromEvent, Subscription } from 'rxjs';
@@ -12,6 +12,7 @@ import { site, uiCopy, t } from '../../data/site-data';
   imports: [CommonModule, RouterModule],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeaderComponent implements OnInit, OnDestroy {
   readonly site = site;
@@ -28,9 +29,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private menuFocusTimer?: ReturnType<typeof setTimeout>;
   private setupTimerId?: ReturnType<typeof setTimeout>;
 
-  menuOpen = false;
-  activeSection: string = '';
-  isBlogRoute = false;
+  readonly menuOpen = signal(false);
+  readonly activeSection = signal('');
+  readonly isBlogRoute = signal(false);
 
   get lang() {
     return this.langService.lang();
@@ -46,7 +47,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.routerSub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => {
-        this.menuOpen = false;
+        this.menuOpen.set(false);
         this.updateRouteState(e.urlAfterRedirects);
         this.scheduleScrollSpySetup(80);
       });
@@ -61,15 +62,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   toggleMenu(): void {
-    this.menuOpen = !this.menuOpen;
+    const nextOpen = !this.menuOpen();
+    this.menuOpen.set(nextOpen);
     if (this.menuFocusTimer !== undefined) {
       clearTimeout(this.menuFocusTimer);
       this.menuFocusTimer = undefined;
     }
-    if (this.menuOpen) {
+    if (nextOpen) {
       this.menuFocusTimer = setTimeout(() => {
         this.menuFocusTimer = undefined;
-        if (this.menuOpen) {
+        if (this.menuOpen()) {
           this.navigation?.nativeElement.querySelector<HTMLElement>('.nav-link')?.focus();
         }
       }, 0);
@@ -104,9 +106,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   private updateRouteState(url: string): void {
-    this.isBlogRoute = url.startsWith('/blogs');
-    if (this.isBlogRoute) {
-      this.activeSection = 'writing';
+    const blogRoute = url.startsWith('/blogs');
+    this.isBlogRoute.set(blogRoute);
+    if (blogRoute) {
+      this.activeSection.set('writing');
     }
   }
 
@@ -117,7 +120,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
       typeof window === 'undefined' ||
       typeof document === 'undefined' ||
       typeof IntersectionObserver === 'undefined' ||
-      this.isBlogRoute
+      this.isBlogRoute()
     ) {
       return;
     }
@@ -137,9 +140,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
             .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
           if (visible.length > 0) {
             const nextSection = visible[0].target.id;
-            if (nextSection !== this.activeSection) {
+            if (nextSection !== this.activeSection()) {
               this.ngZone.run(() => {
-                this.activeSection = nextSection;
+                this.activeSection.set(nextSection);
               });
             }
           }

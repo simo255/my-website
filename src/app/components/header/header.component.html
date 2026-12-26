@@ -1,31 +1,31 @@
-<header class="site-header" (keydown.escape)="menuOpen && menuButton.focus(); menuOpen = false"
-  (focusout)="!header.contains($any($event.relatedTarget)) && (menuOpen = false)" #header>
+<header class="site-header" (keydown.escape)="menuOpen() && menuButton.focus(); menuOpen.set(false)"
+  (focusout)="!header.contains($any($event.relatedTarget)) && menuOpen.set(false)" #header>
   <div class="header-container">
-    <a routerLink="/" class="brand-link" (click)="menuOpen = false; activeSection = ''">
+    <a routerLink="/" class="brand-link" (click)="menuOpen.set(false); activeSection.set('')">
       <span class="brand-badge" aria-hidden="true">MB</span>
       <span class="brand-text">{{ site.name }}</span>
     </a>
 
-    <nav #navigation id="navigation" class="nav" [class.open]="menuOpen" (click)="menuOpen = false"
+    <nav #navigation id="navigation" class="nav" [class.open]="menuOpen()" (click)="menuOpen.set(false)"
       [attr.aria-label]="lang === 'fr' ? 'Navigation principale' : 'Primary navigation'">
       <a routerLink="/" fragment="experience" class="nav-link"
-        [class.active]="activeSection === 'experience' && !isBlogRoute"
-        [attr.aria-current]="activeSection === 'experience' && !isBlogRoute ? 'location' : null">
+        [class.active]="activeSection() === 'experience' && !isBlogRoute()"
+        [attr.aria-current]="activeSection() === 'experience' && !isBlogRoute() ? 'location' : null">
         {{ tr(copy.nav.experience) }}
       </a>
       <a routerLink="/" fragment="about" class="nav-link"
-        [class.active]="activeSection === 'about' && !isBlogRoute"
-        [attr.aria-current]="activeSection === 'about' && !isBlogRoute ? 'location' : null">
+        [class.active]="activeSection() === 'about' && !isBlogRoute()"
+        [attr.aria-current]="activeSection() === 'about' && !isBlogRoute() ? 'location' : null">
         {{ tr(copy.nav.about) }}
       </a>
       <a routerLink="/" fragment="projects" class="nav-link"
-        [class.active]="activeSection === 'projects' && !isBlogRoute"
-        [attr.aria-current]="activeSection === 'projects' && !isBlogRoute ? 'location' : null">
+        [class.active]="activeSection() === 'projects' && !isBlogRoute()"
+        [attr.aria-current]="activeSection() === 'projects' && !isBlogRoute() ? 'location' : null">
         {{ tr(copy.nav.projects) }}
       </a>
       <a routerLink="/blogs" class="nav-link"
-        [class.active]="isBlogRoute"
-        [attr.aria-current]="isBlogRoute ? 'page' : null">
+        [class.active]="isBlogRoute()"
+        [attr.aria-current]="isBlogRoute() ? 'page' : null">
         {{ tr(copy.nav.writing) }}
       </a>
       <a [href]="'mailto:' + site.email" class="btn btn-primary btn-sm nav-mobile-cta">
@@ -72,9 +72,9 @@
       </div>
 
       <button #menuButton class="menu-toggle" type="button" aria-controls="navigation"
-        [attr.aria-expanded]="menuOpen" [attr.aria-label]="tr(copy.nav.menu)" (click)="toggleMenu()">
+        [attr.aria-expanded]="menuOpen()" [attr.aria-label]="tr(copy.nav.menu)" (click)="toggleMenu()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path [attr.d]="menuOpen ? 'M5 5L19 19M19 5L5 19' : 'M3 6H21M3 12H21M3 18H21'" />
+          <path [attr.d]="menuOpen() ? 'M5 5L19 19M19 5L5 19' : 'M3 6H21M3 12H21M3 18H21'" />
         </svg>
       </button>
       <a [href]="'mailto:' + site.email" class="btn btn-primary btn-sm header-cta">

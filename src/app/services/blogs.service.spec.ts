@@ -36,6 +36,68 @@ describe('BlogService date handling', () => {
     expect(formatBlogDate('unknown')).toBe('unknown');
   });
 
+  it('matches toLocaleDateString output for en-CA, fr-CA, and default en-GB locales', () => {
+    const iso = '2025-07-06';
+    const d = new Date(`${iso}T12:00:00Z`);
+    expect(formatBlogDate(iso, 'en-CA')).toBe(
+      d.toLocaleDateString('en-CA', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+    );
+    expect(formatBlogDate(iso, 'fr-CA')).toBe(
+      d.toLocaleDateString('fr-CA', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+    );
+    expect(formatBlogDate(iso)).toBe(
+      d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    );
+  });
+
+  it('memoizes formatted dates and caches Intl.DateTimeFormat instances per locale', () => {
+    const toLocaleSpy = spyOn(Date.prototype, 'toLocaleDateString').and.callThrough();
+    const origFormatDesc = Object.getOwnPropertyDescriptor(Intl.DateTimeFormat.prototype, 'format')!;
+    let formatCalls = 0;
+    spyOnProperty(Intl.DateTimeFormat.prototype, 'format', 'get').and.callFake(function (
+      this: Intl.DateTimeFormat
+    ) {
+      const boundFormat = origFormatDesc.get!.call(this);
+      return (date?: Date | number) => {
+        formatCalls++;
+        return boundFormat(date);
+      };
+    });
+
+    const OriginalDateTimeFormat = Intl.DateTimeFormat;
+    let ctorCalls = 0;
+    const ctorSpy = spyOn(Intl, 'DateTimeFormat').and.callFake(
+      function (locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions) {
+        ctorCalls++;
+        return new OriginalDateTimeFormat(locales, options);
+      } as unknown as typeof Intl.DateTimeFormat
+    );
+
+    const first = formatBlogDate('2024-03-15', 'en-AU');
+    for (let i = 0; i < 10; i++) {
+      expect(formatBlogDate('2024-03-15', 'en-AU')).toBe(first);
+    }
+    expect(formatCalls).toBe(1);
+    expect(ctorCalls).toBe(1);
+
+    // A different date in the same locale should reuse the cached Intl.DateTimeFormat instance
+    formatBlogDate('2024-04-20', 'en-AU');
+    expect(formatCalls).toBe(2);
+    expect(ctorCalls).toBe(1);
+
+    expect(ctorSpy).toHaveBeenCalledTimes(1);
+    expect(toLocaleSpy).not.toHaveBeenCalled();
+  });
+
+  it('precomputes tagsLabel when loading a blog post', async () => {
+    const http = {
+      get: () =>
+        of(`---\ntitle: Tagged\ndate: 2025-07-06\ntags: [AI, Finance, Systems]\n---\n\nBody text.`),
+    } as unknown as HttpClient;
+    const post = await new BlogService(http).getBySlug('cc');
+    expect(post?.tagsLabel).toBe('AI · Finance · Systems');
+  });
+
   it('parses empty fields, inline tag arrays, and strips duplicate leading title heading', async () => {
     const http = {
       get: () =>

@@ -26,6 +26,23 @@ describe('AppComponent', () => {
     langService.setLang('en');
   });
 
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('updates footer copy when copied and language signals change under OnPush', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.textContent).toContain(component.site.email);
+
+    component.copied.set(true);
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Copied!');
+
+    langService.setLang('fr');
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Copié!');
+  });
+
   it('should render a persistent sr-only status live region that announces email copy and clears after 2200ms', fakeAsync(() => {
     const el: HTMLElement = fixture.nativeElement;
     const statusEl = el.querySelector<HTMLElement>('.footer-actions .sr-only[role="status"][aria-live="polite"]');
@@ -48,7 +65,7 @@ describe('AppComponent', () => {
     tick(2200);
     fixture.detectChanges();
 
-    expect(component.copied).toBeFalse();
+    expect(component.copied()).toBeFalse();
     expect(statusEl?.textContent?.trim()).toBe('');
 
     langService.setLang('fr');

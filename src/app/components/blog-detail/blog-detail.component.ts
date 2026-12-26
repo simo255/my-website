@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterModule, TitleStrategy } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MarkdownModule, provideMarkdown } from 'ngx-markdown';
@@ -16,14 +16,15 @@ import { uiCopy, t } from '../../data/site-data';
   providers: [provideMarkdown()],
   templateUrl: './blog-detail.component.html',
   styleUrl: './blog-detail.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BlogDetailComponent implements OnInit, OnDestroy {
   readonly copy = uiCopy;
   readonly langService = inject(LanguageService);
   private readonly titleStrategy = inject(TitleStrategy);
-  blog: Blog | null = null;
-  others: Blog[] = [];
-  loading = true;
+  readonly blog = signal<Blog | null>(null);
+  readonly others = signal<Blog[]>([]);
+  readonly loading = signal(true);
   private routeSub?: Subscription;
   private requestId = 0;
   private destroyed = false;
@@ -46,13 +47,13 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
       const currentRequestId = ++this.requestId;
       const slug = params.get('slug');
       const currentPath = this.getCurrentRoutePath();
-      this.loading = true;
-      this.others = [];
+      this.loading.set(true);
+      this.others.set([]);
 
       if (!slug) {
-        this.blog = null;
+        this.blog.set(null);
         this.updateArticleTitle(uiCopy.writing.notFoundTitle, currentPath);
-        this.loading = false;
+        this.loading.set(false);
         window.scrollTo(0, 0);
         return;
       }
@@ -71,15 +72,15 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.blog = blog;
+    this.blog.set(blog);
     this.updateArticleTitle(
       blog ? blog.title : uiCopy.writing.notFoundTitle,
       currentPath
     );
-    this.loading = false;
+    this.loading.set(false);
     window.scrollTo(0, 0);
 
-    if (!this.blog) {
+    if (!blog) {
       return;
     }
 
@@ -88,7 +89,7 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.others = all.filter((b) => b.slug !== slug);
+    this.others.set(all.filter((b) => b.slug !== slug));
   }
 
   ngOnDestroy(): void {
@@ -98,7 +99,7 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
   }
 
   private getCurrentRoutePath(): string {
-    const segments = this.route.snapshot.pathFromRoot
+    const segments = (this.route.snapshot?.pathFromRoot ?? [])
       .flatMap((r) => r.url)
       .map((s) => s.path);
     return `/${segments.join('/')}`;

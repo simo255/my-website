@@ -1,5 +1,6 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter, TitleStrategy } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter, TitleStrategy, withInMemoryScrolling } from '@angular/router';
 
 import { routes } from './app.routes';
 import { LocalizedTitleStrategy } from './services/localized-title.strategy';
@@ -7,7 +8,14 @@ import { LocalizedTitleStrategy } from './services/localized-title.strategy';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes),
+    provideHttpClient(),
+    provideRouter(
+      routes,
+      withInMemoryScrolling({
+        scrollPositionRestoration: 'top',
+        anchorScrolling: 'enabled',
+      })
+    ),
     { provide: TitleStrategy, useClass: LocalizedTitleStrategy },
-  ]
+  ],
 };

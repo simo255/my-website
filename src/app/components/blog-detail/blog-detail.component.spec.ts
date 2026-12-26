@@ -35,6 +35,7 @@ describe('BlogDetailComponent', () => {
     slug: 'post-a',
     date: '2025-06-15',
     tags: ['Angular'],
+    tagsLabel: 'Angular',
     excerpt: 'Excerpt A',
     content: 'Body of Post A',
   };
@@ -44,6 +45,7 @@ describe('BlogDetailComponent', () => {
     slug: 'post-b',
     date: '2025-05-10',
     tags: ['Web'],
+    tagsLabel: 'Web',
     excerpt: 'Excerpt B',
     content: 'Body of Post B',
   };
@@ -53,6 +55,7 @@ describe('BlogDetailComponent', () => {
     slug: 'post-c',
     date: '2025-04-01',
     tags: ['Perf'],
+    tagsLabel: 'Perf',
     excerpt: 'Excerpt C',
     content: 'Body of Post C',
   };
@@ -92,7 +95,7 @@ describe('BlogDetailComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.loading).toBeTrue();
+    expect(component.loading()).toBeTrue();
     expect(fixture.nativeElement.querySelector('main.article-container')).toBeNull();
 
     // Resolve getBySlug while getAll is still pending
@@ -100,8 +103,8 @@ describe('BlogDetailComponent', () => {
     await flushMicrotasks();
     fixture.detectChanges();
 
-    expect(component.loading).toBeFalse();
-    expect(component.blog).toEqual(postA);
+    expect(component.loading()).toBeFalse();
+    expect(component.blog()).toEqual(postA);
     expect(titleService.getTitle()).toBe('Post A — Mohamed Bennouna');
     expect(fixture.nativeElement.querySelector('main.article-container')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('aside.more-articles')).toBeNull();
@@ -111,7 +114,7 @@ describe('BlogDetailComponent', () => {
     await flushMicrotasks();
     fixture.detectChanges();
 
-    expect(component.others).toEqual([postB, postC]);
+    expect(component.others()).toEqual([postB, postC]);
     expect(fixture.nativeElement.querySelector('aside.more-articles')).not.toBeNull();
   });
 
@@ -145,8 +148,8 @@ describe('BlogDetailComponent', () => {
     await flushMicrotasks();
     fixture.detectChanges();
 
-    expect(component.blog).toEqual(postB);
-    expect(component.others).toEqual([postA, postC]);
+    expect(component.blog()).toEqual(postB);
+    expect(component.others()).toEqual([postA, postC]);
     expect(titleService.getTitle()).toBe('Post B — Mohamed Bennouna');
 
     // Stale post-a response arrives late and must be ignored
@@ -155,8 +158,8 @@ describe('BlogDetailComponent', () => {
     await flushMicrotasks();
     fixture.detectChanges();
 
-    expect(component.blog).toEqual(postB);
-    expect(component.others).toEqual([postA, postC]);
+    expect(component.blog()).toEqual(postB);
+    expect(component.others()).toEqual([postA, postC]);
     expect(titleService.getTitle()).toBe('Post B — Mohamed Bennouna');
   });
 
@@ -183,7 +186,7 @@ describe('BlogDetailComponent', () => {
     // post-a finishes getBySlug and starts getAll (still pending)
     slugADeferred.resolve(postA);
     await flushMicrotasks();
-    expect(component.blog).toEqual(postA);
+    expect(component.blog()).toEqual(postA);
 
     // Navigate to post-b while post-a's getAll is still pending
     paramMap$.next(convertToParamMap({ slug: 'post-b' }));
@@ -193,12 +196,12 @@ describe('BlogDetailComponent', () => {
     // Stale getAll from post-a resolves before post-b's getAll
     allADeferred.resolve([postA, postB, postC]);
     await flushMicrotasks();
-    expect(component.others).toEqual([]);
+    expect(component.others()).toEqual([]);
 
     // Active post-b getAll resolves
     allBDeferred.resolve([postA, postB, postC]);
     await flushMicrotasks();
-    expect(component.others).toEqual([postA, postC]);
+    expect(component.others()).toEqual([postA, postC]);
   });
 
   it('renders not-found state when slug is missing or getBySlug returns null', async () => {
@@ -208,8 +211,8 @@ describe('BlogDetailComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.loading).toBeFalse();
-    expect(component.blog).toBeNull();
+    expect(component.loading()).toBeFalse();
+    expect(component.blog()).toBeNull();
     expect(fixture.nativeElement.querySelector('main.not-found-container')).not.toBeNull();
     expect(titleService.getTitle()).toBe('Article not found — Mohamed Bennouna');
 
@@ -219,8 +222,8 @@ describe('BlogDetailComponent', () => {
     await flushMicrotasks();
     fixture.detectChanges();
 
-    expect(component.loading).toBeFalse();
-    expect(component.blog).toBeNull();
+    expect(component.loading()).toBeFalse();
+    expect(component.blog()).toBeNull();
     expect(fixture.nativeElement.querySelector('main.not-found-container')).not.toBeNull();
   });
 
@@ -237,5 +240,25 @@ describe('BlogDetailComponent', () => {
     const backIcon = el.querySelector('svg.back-icon');
     expect(backIcon).toBeTruthy();
     expect(backIcon?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('should render article details and others via signals', async () => {
+    blogServiceSpy.getBySlug.and.returnValue(Promise.resolve(postA));
+    blogServiceSpy.getAll.and.returnValue(Promise.resolve([postA, postB]));
+
+    fixture = TestBed.createComponent(BlogDetailComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await flushMicrotasks();
+    fixture.detectChanges();
+
+    expect(component.loading()).toBeFalse();
+    expect(component.blog()?.slug).toBe('post-a');
+    expect(component.others().length).toBe(1);
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Post A');
+    expect(text).toContain('Angular');
+    expect(text).toContain('Post B');
   });
 });

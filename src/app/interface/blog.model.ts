@@ -4,6 +4,7 @@ export interface Blog {
   date: string;
   coverImage?: string;
   tags: string[];
+  tagsLabel: string;
   excerpt: string;
   content: string;
 }

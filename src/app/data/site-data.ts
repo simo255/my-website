@@ -35,6 +35,7 @@ export type Project = {
   category: LocalizedText;
   blurb: LocalizedText;
   tags: string[];
+  tagsLabel: string;
   href?: string;
   image?: string;
   stars?: number;
@@ -57,6 +58,7 @@ export type Education = {
 export type SkillGroup = {
   label: LocalizedText;
   items: string[];
+  itemsLabel: string;
 };
 
 export const site = {
@@ -391,7 +393,7 @@ export const experience: Experience[] = [
   },
 ];
 
-export const projects: Project[] = [
+const rawProjects: Omit<Project, 'tagsLabel'>[] = [
   {
     title: { en: 'AgentRelay', fr: 'AgentRelay' },
     category: { en: 'Open Source · AI Agents', fr: 'Open source · Agents IA' },
@@ -528,7 +530,12 @@ export const projects: Project[] = [
   },
 ];
 
-export const skillGroups: SkillGroup[] = [
+export const projects: Project[] = rawProjects.map((project) => ({
+  ...project,
+  tagsLabel: project.tags.join(' · '),
+}));
+
+const rawSkillGroups: Omit<SkillGroup, 'itemsLabel'>[] = [
   {
     label: { en: 'Methods & Agile', fr: 'Méthodes & Agile' },
     items: ['Agile', 'Scrum', 'FinOps', 'Jira', 'Confluence', 'Azure DevOps', 'Project Governance', 'Facilitation', 'Impediment Removal'],
@@ -546,6 +553,11 @@ export const skillGroups: SkillGroup[] = [
     items: ['Power Automate', 'Office Scripts', 'Excel', 'Power Query', 'GitHub Copilot'],
   },
 ];
+
+export const skillGroups: SkillGroup[] = rawSkillGroups.map((group) => ({
+  ...group,
+  itemsLabel: group.items.join(', '),
+}));
 
 export function t(value: LocalizedText, lang: Lang): string {
   return value[lang];

@@ -23,6 +23,7 @@ const mockBlog: Blog = {
   date: '2025-07-06',
   coverImage: '',
   tags: ['Angular'],
+  tagsLabel: 'Angular',
   excerpt: 'Excerpt',
   content: 'Body',
 };

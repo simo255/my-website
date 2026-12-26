@@ -1,4 +1,15 @@
-import { AfterViewInit, Component, ElementRef, ViewChild, OnDestroy, OnInit, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import {
@@ -24,6 +35,7 @@ import { Blog } from '../../interface/blog.model';
   imports: [CommonModule, RouterModule],
   templateUrl: './resume.component.html',
   styleUrl: './resume.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResumeComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly site = site;
@@ -34,10 +46,11 @@ export class ResumeComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly projects = projects;
   readonly skillGroups = skillGroups;
   readonly langService = inject(LanguageService);
+  private readonly ngZone = inject(NgZone);
 
-  posts: Blog[] = [];
-  showCourses = false;
-  showEducation = false;
+  readonly posts = signal<Blog[]>([]);
+  readonly showCourses = signal(false);
+  readonly showEducation = signal(false);
 
   @ViewChild('organizationDialog')
   set organizationDialog(ref: ElementRef<HTMLDialogElement> | undefined) {
@@ -52,11 +65,19 @@ export class ResumeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  selectedExperience: Experience | null = null;
-  selectedProject: Project | null = null;
+  readonly selectedExperience = signal<Experience | null>(null);
+  readonly selectedProject = signal<Project | null>(null);
   readonly multiBot = projects.find(project => project.title.en === 'multiBot');
 
   private revealObserver?: IntersectionObserver;
+
+  private readonly onDocumentKeydown = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && this.selectedProject()) {
+      this.ngZone.run(() => {
+        this.closeProject();
+      });
+    }
+  };
 
   constructor(private blogService: BlogService) {}
 
@@ -69,7 +90,12 @@ export class ResumeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   async ngOnInit(): Promise<void> {
-    this.posts = await this.blogService.getAll();
+    if (typeof document !== 'undefined') {
+      this.ngZone.runOutsideAngular(() => {
+        document.addEventListener('keydown', this.onDocumentKeydown);
+      });
+    }
+    this.posts.set(await this.blogService.getAll());
   }
 
   ngAfterViewInit(): void {
@@ -77,17 +103,20 @@ export class ResumeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('keydown', this.onDocumentKeydown);
+    }
     this.revealObserver?.disconnect();
     this.unlockBodyScroll();
   }
 
   toggleCourses(): void {
-    this.showCourses = !this.showCourses;
+    this.showCourses.update((open) => !open);
   }
 
   openOrganization(target: string): void {
     if (target === 'education') {
-      this.showEducation = true;
+      this.showEducation.set(true);
       document.body.style.overflow = 'hidden';
       return;
     }
@@ -96,27 +125,27 @@ export class ResumeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   openExperience(job: Experience): void {
-    this.selectedExperience = job;
+    this.selectedExperience.set(job);
     if (typeof document !== 'undefined') {
       document.body.style.overflow = 'hidden';
     }
   }
 
   closeOrganization(): void {
-    this.showEducation = false;
-    this.selectedExperience = null;
+    this.showEducation.set(false);
+    this.selectedExperience.set(null);
     this.unlockBodyScroll();
   }
 
   openProject(project: Project): void {
-    this.selectedProject = project;
+    this.selectedProject.set(project);
     if (typeof document !== 'undefined') {
       document.body.style.overflow = 'hidden';
     }
   }
 
   closeProject(): void {
-    this.selectedProject = null;
+    this.selectedProject.set(null);
     this.unlockBodyScroll();
   }
 
@@ -132,21 +161,23 @@ export class ResumeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private setupScrollReveal(): void {
     if (typeof IntersectionObserver === 'undefined') return;
-    const targets = document.querySelectorAll('.reveal');
-    if (targets.length === 0) return;
+    this.ngZone.runOutsideAngular(() => {
+      const targets = document.querySelectorAll('.reveal');
+      if (targets.length === 0) return;
 
-    this.revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            this.revealObserver?.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.01, rootMargin: '0px 0px -40px 0px' }
-    );
+      this.revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              this.revealObserver?.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.01, rootMargin: '0px 0px -40px 0px' }
+      );
 
-    targets.forEach((el) => this.revealObserver?.observe(el));
+      targets.forEach((el) => this.revealObserver?.observe(el));
+    });
   }
 }

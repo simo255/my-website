@@ -1,4 +1,4 @@
-import { Component, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { HeaderComponent } from './components/header/header.component';
@@ -11,12 +11,13 @@ import { site, uiCopy, t } from './data/site-data';
   imports: [CommonModule, RouterModule, HeaderComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements OnDestroy {
   readonly site = site;
   readonly copy = uiCopy;
   readonly langService = inject(LanguageService);
-  copied = false;
+  readonly copied = signal(false);
   copyStatusMessage = '';
   private copyResetTimer?: ReturnType<typeof setTimeout>;
 
@@ -35,11 +36,11 @@ export class AppComponent implements OnDestroy {
   async copyEmail(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.site.email);
-      this.copied = true;
+      this.copied.set(true);
       this.copyStatusMessage = this.tr(this.copy.contact.emailCopiedStatus);
       clearTimeout(this.copyResetTimer);
       this.copyResetTimer = setTimeout(() => {
-        this.copied = false;
+        this.copied.set(false);
         this.copyStatusMessage = '';
       }, 2200);
     } catch {

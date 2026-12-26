@@ -49,12 +49,12 @@ describe('HeaderComponent', () => {
     const menuButton = fixture.nativeElement.querySelector('.menu-toggle') as HTMLButtonElement;
     const firstNavLink = fixture.nativeElement.querySelector('#navigation .nav-link') as HTMLElement;
 
-    expect(component.menuOpen).toBeFalse();
+    expect(component.menuOpen()).toBeFalse();
     menuButton.click();
     fixture.detectChanges();
     tick();
 
-    expect(component.menuOpen).toBeTrue();
+    expect(component.menuOpen()).toBeTrue();
     expect(document.activeElement).toBe(firstNavLink);
   }));
 
@@ -67,13 +67,13 @@ describe('HeaderComponent', () => {
     fixture.detectChanges();
     tick();
 
-    expect(component.menuOpen).toBeTrue();
+    expect(component.menuOpen()).toBeTrue();
     expect(document.activeElement).toBe(firstNavLink);
 
     header.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
 
-    expect(component.menuOpen).toBeFalse();
+    expect(component.menuOpen()).toBeFalse();
     expect(document.activeElement).toBe(menuButton);
   }));
 
@@ -83,14 +83,14 @@ describe('HeaderComponent', () => {
     menuButton.click();
     fixture.detectChanges();
     tick();
-    expect(component.menuOpen).toBeTrue();
+    expect(component.menuOpen()).toBeTrue();
 
     menuButton.focus();
     menuButton.click();
     fixture.detectChanges();
     tick();
 
-    expect(component.menuOpen).toBeFalse();
+    expect(component.menuOpen()).toBeFalse();
     expect(document.activeElement).toBe(menuButton);
   }));
 
@@ -118,8 +118,8 @@ describe('HeaderComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     const navLinks = Array.from(el.querySelectorAll<HTMLAnchorElement>('.nav-link'));
 
-    component.isBlogRoute = false;
-    component.activeSection = 'about';
+    component.isBlogRoute.set(false);
+    component.activeSection.set('about');
     fixture.detectChanges();
 
     expect(navLinks[0].getAttribute('aria-current')).toBeNull();
@@ -127,8 +127,8 @@ describe('HeaderComponent', () => {
     expect(navLinks[2].getAttribute('aria-current')).toBeNull();
     expect(navLinks[3].getAttribute('aria-current')).toBeNull();
 
-    component.isBlogRoute = true;
-    component.activeSection = 'writing';
+    component.isBlogRoute.set(true);
+    component.activeSection.set('writing');
     fixture.detectChanges();
 
     expect(navLinks[0].getAttribute('aria-current')).toBeNull();
@@ -320,7 +320,7 @@ describe('HeaderComponent scroll-spy', () => {
       ]);
     });
 
-    expect(component.activeSection).toBe('about');
+    expect(component.activeSection()).toBe('about');
     expect(runSpy).toHaveBeenCalled();
     expect(tickSpy).toHaveBeenCalledTimes(1);
 
@@ -333,7 +333,7 @@ describe('HeaderComponent scroll-spy', () => {
       ]);
     });
 
-    expect(component.activeSection).toBe('about');
+    expect(component.activeSection()).toBe('about');
     expect(runSpy).not.toHaveBeenCalled();
     expect(tickSpy).not.toHaveBeenCalled();
 
@@ -344,7 +344,7 @@ describe('HeaderComponent scroll-spy', () => {
       ]);
     });
 
-    expect(component.activeSection).toBe('projects');
+    expect(component.activeSection()).toBe('projects');
     expect(runSpy).toHaveBeenCalled();
     expect(tickSpy).toHaveBeenCalledTimes(1);
 
@@ -400,8 +400,8 @@ describe('HeaderComponent scroll-spy', () => {
     const component = fixture.componentInstance;
     const appRef = TestBed.inject(ApplicationRef);
 
-    expect(component.isBlogRoute).toBeTrue();
-    expect(component.activeSection).toBe('writing');
+    expect(component.isBlogRoute()).toBeTrue();
+    expect(component.activeSection()).toBe('writing');
 
     tick(120);
     expect(observerInstances.length).toBe(0);
@@ -427,8 +427,8 @@ describe('HeaderComponent scroll-spy', () => {
 
     currentUrl = '/blogs/my-post';
     routerEvents$.next(new NavigationEnd(2, '/blogs/my-post', '/blogs/my-post'));
-    expect(homeFixture.componentInstance.isBlogRoute).toBeTrue();
-    expect(homeFixture.componentInstance.activeSection).toBe('writing');
+    expect(homeFixture.componentInstance.isBlogRoute()).toBeTrue();
+    expect(homeFixture.componentInstance.activeSection()).toBe('writing');
 
     tick(80);
     expect(observerInstances[0].disconnected).toBeTrue();

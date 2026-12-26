@@ -5,12 +5,12 @@
   <p class="page-description">{{ tr(copy.writing.pageDesc) }}</p>
 
   <ul class="blogs-list">
-    <li *ngFor="let post of blogs">
+    <li *ngFor="let post of blogs()">
       <a [routerLink]="['/blogs', post.slug]" class="blog-card">
         <p class="blog-meta">
           <span>{{ formatDate(post.date) }}</span>
-          <ng-container *ngIf="post.tags && post.tags.length > 0">
-            · {{ post.tags.join(' · ') }}
+          <ng-container *ngIf="post.tagsLabel">
+            · {{ post.tagsLabel }}
           </ng-container>
           <span *ngIf="lang === 'fr'" class="lang-badge">EN</span>
         </p>
