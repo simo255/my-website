@@ -79,6 +79,8 @@ export const uiCopy = {
     projects: { en: 'Projects', fr: 'Projets' },
     writing: { en: 'Writing', fr: 'Notes' },
     contactCta: { en: 'Get in touch', fr: 'Me contacter' },
+    languageSwitcher: { en: 'Language switcher', fr: 'Sélecteur de langue' },
+    menu: { en: 'Menu', fr: 'Menu de navigation' },
   },
   hero: {
     pill: { en: 'Montréal, Canada', fr: 'Montréal, Canada' },
@@ -140,6 +142,7 @@ export const uiCopy = {
       fr: 'Orchestration d’agents IA, automatisation, applications full-stack et outils de développement.',
     },
     viewRepo: { en: 'View project', fr: 'Voir le projet' },
+    repoLinkPrefix: { en: 'View repository:', fr: 'Voir le dépôt :' },
     viewDetails: { en: 'Details', fr: 'Détails' },
     openRepo: { en: 'Open on GitHub', fr: 'Ouvrir sur GitHub' },
   },
@@ -170,6 +173,10 @@ export const uiCopy = {
       fr: 'Je suis ouvert aux postes en développement logiciel et en gestion de projets technologiques. Le plus simple est de m’écrire par courriel.',
     },
     backToTop: { en: 'Back to top', fr: 'Haut de page' },
+    emailCopiedStatus: {
+      en: 'Email address copied to clipboard.',
+      fr: 'Adresse courriel copiée dans le presse-papiers.',
+    },
   },
 } as const;
 

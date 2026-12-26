@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { HeaderComponent } from './components/header/header.component';
@@ -12,11 +12,13 @@ import { site, uiCopy, t } from './data/site-data';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
 })
-export class AppComponent {
+export class AppComponent implements OnDestroy {
   readonly site = site;
   readonly copy = uiCopy;
   readonly langService = inject(LanguageService);
   copied = false;
+  copyStatusMessage = '';
+  private copyResetTimer?: ReturnType<typeof setTimeout>;
 
   get lang() {
     return this.langService.lang();
@@ -26,11 +28,20 @@ export class AppComponent {
     return t(value, this.lang);
   }
 
+  ngOnDestroy(): void {
+    clearTimeout(this.copyResetTimer);
+  }
+
   async copyEmail(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.site.email);
       this.copied = true;
-      setTimeout(() => (this.copied = false), 2200);
+      this.copyStatusMessage = this.tr(this.copy.contact.emailCopiedStatus);
+      clearTimeout(this.copyResetTimer);
+      this.copyResetTimer = setTimeout(() => {
+        this.copied = false;
+        this.copyStatusMessage = '';
+      }, 2200);
     } catch {
       window.location.href = `mailto:${this.site.email}`;
     }
