@@ -19,7 +19,7 @@ But before investing, you should know *where* to put it. That’s where Canadian
 
 ## TFSA (Tax-Free Savings Account)
 
-TFSA is maybe the most flexible account. You can invest in stocks, ETFs, crypto(via ETFs), high interest savings,  almost anything. And the best part is: **your gains are not taxed**.
+TFSA is maybe the most flexible account. You can invest in stocks, ETFs, crypto (via ETFs), high interest savings, almost anything. And the best part is: **your gains are not taxed**.
 
 You can only contribute a certain amount to your TFSA each year, this is called your "contribution room". It starts accumulating from the year you turn 18, even if you don't open a TFSA right away. For example, if you turned 18 in 2018, by 2025 (age 25) your total contribution room would be $50,000 (assuming you were a Canadian resident for all those years and the annual limits didn't change). The annual limit is set by the government and can change each year.
 

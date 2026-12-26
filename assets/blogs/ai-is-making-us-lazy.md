@@ -19,7 +19,7 @@ The human brain is lazy by default. That’s not an insult, it’s biology. We l
 
 There’s a study that came out recently from Stanford, ETH Zurich, and MIT that actually backs this up. They found that when participants used AI assistants to write strategy memos, their work became faster and more polished… but also less original. People started relying on the AI not just to write, but to *think*. Creativity and problem-solving skills took a hit.
 
-Link to the study: https://arxiv.org/abs/2506.08872
+Link to the study: [Your Brain on ChatGPT (arXiv:2506.08872)](https://arxiv.org/abs/2506.08872)
 
 That’s the risk. When AI becomes the brain, not the assistant.
 

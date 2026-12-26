@@ -12,7 +12,7 @@ I’ve seen both sides. I’ve made mistakes with them. I’ve also booked free 
 
 A credit card isn’t free money. It’s money you borrow at 20%+ interest. Miss a payment or let a balance carry over, and suddenly you’re stuck in a loop where every dollar you owe grows into more.
 
-It gets worse if you start treating your credit card like an extension of your bank account. The reality is: **if you don’t already have the cash, you shouldn’t use it**. It sounds obvious, but most people mess this up. Sometimes they start using their credit card while the cheque account is empty. They think they will get the money on the next pay. But what are you going to do if you don't ?
+It gets worse if you start treating your credit card like an extension of your bank account. The reality is: **if you don’t already have the cash, you shouldn’t use it**. It sounds obvious, but most people mess this up. Sometimes they start using their credit card while the cheque account is empty. They think they will get the money on the next pay. But what are you going to do if you don't?
 
 That’s when things get out of control : missed payments, a wrecked credit score, and months / years of financial damage.
 
@@ -77,4 +77,4 @@ Credit cards in Canada aren’t bad, and they’re not magic either. They’re j
 
 Use your brain before you use your card. And if you're thinking of churning, make sure you understand both the upside and the consequences.
 
-It’s your call: dream or nightmare ?
+It’s your call: dream or nightmare?
