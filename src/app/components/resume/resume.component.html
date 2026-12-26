@@ -200,6 +200,7 @@
             *ngIf="project.points?.en?.length"
             type="button"
             class="project-detail-btn"
+            aria-haspopup="dialog"
             (click)="openProject(project)"
           >
             {{ tr(copy.projects.viewDetails) }} →
@@ -288,7 +289,7 @@
   </ng-template>
 
   <dialog *ngIf="selectedExperience || showEducation" #organizationDialog
-    class="organization-dialog" aria-labelledby="organization-title"
+    class="detail-dialog" aria-labelledby="organization-title"
     (click)="organizationDialog.close()" (close)="closeOrganization()">
     <div *ngIf="selectedExperience as job; else schoolDetails" class="modal-panel" (click)="$event.stopPropagation()">
       <div class="modal-header">
@@ -359,13 +360,13 @@
   </dialog>
 
   <!-- PROJECT DETAIL MODAL -->
-  <div
+  <dialog
     *ngIf="selectedProject as project"
-    class="modal-backdrop"
-    (click)="closeProject()"
-    role="dialog"
-    aria-modal="true"
-    [attr.aria-label]="tr(project.title)"
+    #projectDialog
+    class="detail-dialog"
+    aria-labelledby="project-modal-title"
+    (click)="projectDialog.close()"
+    (close)="closeProject()"
   >
     <div class="modal-panel" (click)="$event.stopPropagation()">
       <div class="modal-header">
@@ -376,11 +377,11 @@
               <ng-container *ngIf="project.stars"> · {{ project.stars }}★</ng-container>
               <ng-container *ngIf="project.forks"> · {{ project.forks }} forks</ng-container>
             </p>
-            <h2 class="modal-role">{{ tr(project.title) }}</h2>
+            <h2 class="modal-role" id="project-modal-title">{{ tr(project.title) }}</h2>
             <p class="modal-employer">{{ project.tags.join(' · ') }}</p>
           </div>
         </div>
-        <button type="button" class="modal-close" (click)="closeProject()" [attr.aria-label]="tr(copy.experience.close)">
+        <button type="button" class="modal-close" (click)="projectDialog.close()" [attr.aria-label]="tr(copy.experience.close)">
           ✕
         </button>
       </div>
@@ -396,7 +397,7 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-ghost btn-sm" (click)="closeProject()">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="projectDialog.close()">
           {{ tr(copy.experience.close) }}
         </button>
         <a
@@ -410,5 +411,5 @@
         </a>
       </div>
     </div>
-  </div>
+  </dialog>
 </main>
