@@ -59,6 +59,8 @@ function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+const VALID_BLOG_SLUG = /^[a-z0-9-]+$/;
+
 @Injectable({ providedIn: 'root' })
 export class BlogService {
   private blogSlugs = ['ai-is-making-us-lazy', 'cc', 'investing-beginner'];
@@ -79,9 +81,13 @@ export class BlogService {
   }
 
   async getBySlug(slug: string): Promise<Blog | null> {
+    if (!VALID_BLOG_SLUG.test(slug) || !this.blogSlugs.includes(slug)) {
+      return null;
+    }
+
     try {
       const markdown = await this.http
-        .get(`assets/blogs/${slug}.md`, { responseType: 'text' })
+        .get(`assets/blogs/${encodeURIComponent(slug)}.md`, { responseType: 'text' })
         .toPromise();
       const parsed = parseFrontMatter(markdown || '');
       const attributes = parsed.attributes;
