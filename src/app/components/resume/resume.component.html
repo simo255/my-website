@@ -268,16 +268,16 @@
 
           <p class="edu-summary">{{ tr(ed.summary) }}</p>
 
-          <div *ngIf="ed.courses && ed.courses.length > 0" class="courses-block">
+          <div *ngIf="ed.courses && ed.courses[lang].length > 0" class="courses-block">
             <button type="button" class="courses-toggle" (click)="toggleCourses()">
-              <span>{{ showCourses ? tr(copy.about.hideCourses) : tr(copy.about.viewCourses) + ' (' + ed.courses.length + ')' }}</span>
+              <span>{{ showCourses ? tr(copy.about.hideCourses) : tr(copy.about.viewCourses) + ' (' + ed.courses[lang].length + ')' }}</span>
               <svg class="chevron" [class.open]="showCourses" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
 
             <div *ngIf="showCourses" class="courses-grid">
-              <div class="course-item" *ngFor="let course of ed.courses">
+              <div class="course-item" *ngFor="let course of ed.courses[lang]">
                 <span class="course-dot" aria-hidden="true"></span>
                 <span>{{ course }}</span>
               </div>
@@ -396,18 +396,18 @@
       </div>
 
       <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="closeProject()">
+          {{ tr(copy.experience.close) }}
+        </button>
         <a
           *ngIf="project.href"
           [href]="project.href"
           target="_blank"
           rel="noopener noreferrer"
-          class="btn btn-ghost btn-sm"
+          class="btn btn-primary btn-sm"
         >
           {{ tr(copy.projects.openRepo) }} ↗
         </a>
-        <button type="button" class="btn btn-primary btn-sm" (click)="closeProject()">
-          {{ tr(copy.experience.close) }}
-        </button>
       </div>
     </div>
   </div>

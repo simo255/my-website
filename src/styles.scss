@@ -162,7 +162,13 @@ html {
   background: var(--color-bg);
   color: var(--color-fg);
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
   overflow-x: clip;
+}
+
+section[id],
+[id] {
+  scroll-margin-top: 5rem;
 }
 
 body {
@@ -215,16 +221,16 @@ p {
 }
 
 .rise {
-  animation: rise 480ms var(--ease-out-soft) both;
+  animation: rise 320ms var(--ease-out-soft) both;
 }
-.rise-2 { animation-delay: 70ms; }
-.rise-3 { animation-delay: 140ms; }
-.rise-4 { animation-delay: 210ms; }
+.rise-2 { animation-delay: 40ms; }
+.rise-3 { animation-delay: 80ms; }
+.rise-4 { animation-delay: 120ms; }
 
 .reveal {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 520ms var(--ease-out-soft), transform 520ms var(--ease-out-soft);
+  opacity: 1;
+  transform: none;
+  transition: opacity 380ms var(--ease-out-soft), transform 380ms var(--ease-out-soft);
 }
 
 .reveal.is-visible {

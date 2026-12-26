@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MarkdownModule } from 'ngx-markdown';
@@ -18,6 +19,7 @@ import { uiCopy, t } from '../../data/site-data';
 export class BlogDetailComponent implements OnInit, OnDestroy {
   readonly copy = uiCopy;
   readonly langService = inject(LanguageService);
+  private readonly title = inject(Title);
   blog: Blog | null = null;
   others: Blog[] = [];
   loading = true;
@@ -42,11 +44,17 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
       this.loading = true;
       if (slug) {
         this.blog = await this.blogService.getBySlug(slug);
+        this.title.setTitle(
+          this.blog
+            ? `${this.blog.title} — Mohamed Bennouna`
+            : 'Article not found — Mohamed Bennouna'
+        );
         const all = await this.blogService.getAll();
         this.others = all.filter((b) => b.slug !== slug);
       } else {
         this.blog = null;
         this.others = [];
+        this.title.setTitle('Article not found — Mohamed Bennouna');
       }
       this.loading = false;
       window.scrollTo(0, 0);

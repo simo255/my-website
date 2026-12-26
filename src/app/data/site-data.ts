@@ -51,7 +51,7 @@ export type Education = {
   current?: boolean;
   logo: string;
   summary: LocalizedText;
-  courses?: string[];
+  courses?: { en: string[]; fr: string[] };
 };
 
 export type SkillGroup = {
@@ -196,18 +196,32 @@ export const education: Education[] = [
       en: 'My studies cover project governance, systems engineering, planning, risk, financing, budgeting and team leadership.',
       fr: 'Ma formation porte sur la gouvernance de projet, l’ingénierie des systèmes, la planification, les risques, le financement, la budgétisation et la gestion d’équipe.',
     },
-    courses: [
-      'IND6130 — Technology Project Processes & Configuration',
-      'IND6131 — Technology Project Financing & Budgeting',
-      'IND6115C — Systems Engineering Management',
-      'IND6132A — Technology Project Planning & Monitoring',
-      'IND6139 — Large-Scale Project Management & Control',
-      'IND8119 — Team Management in Technology Environments',
-      'LOG8371 — Software Quality Engineering',
-      'IND8137A — Technology Entrepreneurship',
-      'IND8108 — Creativity in Science & Engineering',
-      'IND8120 — New Product & Service Commercialization',
-    ],
+    courses: {
+      en: [
+        'IND6130 — Technology Project Processes & Configuration',
+        'IND6131 — Technology Project Financing & Budgeting',
+        'IND6115C — Systems Engineering Management',
+        'IND6132A — Technology Project Planning & Monitoring',
+        'IND6139 — Large-Scale Project Management & Control',
+        'IND8119 — Team Management in Technology Environments',
+        'LOG8371 — Software Quality Engineering',
+        'IND8137A — Technology Entrepreneurship',
+        'IND8108 — Creativity in Science & Engineering',
+        'IND8120 — New Product & Service Commercialization',
+      ],
+      fr: [
+        'IND6130 — Processus et configuration des projets technologiques',
+        'IND6131 — Financement et budgétisation des projets technologiques',
+        'IND6115C — Gestion de l’ingénierie des systèmes',
+        'IND6132A — Planification et suivi des projets technologiques',
+        'IND6139 — Gestion et contrôle de grands projets',
+        'IND8119 — Gestion d’équipe en environnement technologique',
+        'LOG8371 — Ingénierie de la qualité logicielle',
+        'IND8137A — Entrepreneuriat technologique',
+        'IND8108 — Créativité en sciences et génie',
+        'IND8120 — Commercialisation de nouveaux produits et services',
+      ],
+    },
   },
   {
     school: 'Polytechnique Montréal',
@@ -287,6 +301,33 @@ export const experience: Experience[] = [
     },
   },
   {
+    id: 'krafton',
+    employer: { en: 'Studio KRAFTON Montréal', fr: 'Studio KRAFTON Montréal' },
+    role: { en: 'Gameplay Programmer — C++', fr: 'Programmeur gameplay — C++' },
+    badge: { en: 'Internship · AAA', fr: 'Stage · AAA' },
+    location: { en: 'Montréal, Québec · Hybrid', fr: 'Montréal, Québec · Hybride' },
+    start: { en: 'May 2023', fr: 'Mai 2023' },
+    end: { en: 'Aug 2023', fr: 'Août 2023' },
+    logo: 'assets/images/Krafton.png',
+    summary: {
+      en: 'Implemented C++ gameplay mechanics and Octree-based spatial detection for a AAA game built with Unreal Engine 5.',
+      fr: 'Développement de mécaniques de jeu en C++ et d’un système de détection spatiale par Octree pour un projet AAA sous Unreal Engine 5.',
+    },
+    meta: { en: 'Unreal Engine 5 · Jira · Confluence', fr: 'Unreal Engine 5 · Jira · Confluence' },
+    bullets: {
+      en: [
+        'Implemented gameplay mechanics in C++ and an Octree-based spatial detection system to improve performance.',
+        'Worked with a multidisciplinary Agile team using Jira and Confluence.',
+        'Wrote technical documentation for onboarding.',
+      ],
+      fr: [
+        'Implémenté des mécaniques de jeu en C++ et un système de détection spatiale par Octree pour optimiser les performances.',
+        'Collaboré au sein d’une équipe Agile multidisciplinaire avec Jira et Confluence.',
+        'Rédigé la documentation technique d’intégration.',
+      ],
+    },
+  },
+  {
     id: 'ag-connect',
     employer: { en: 'AG-CONNECT-SOLUTIONS', fr: 'AG-CONNECT-SOLUTIONS' },
     role: { en: 'Team Lead & Co-host', fr: 'Chef d’équipe et coanimateur' },
@@ -312,33 +353,6 @@ export const experience: Experience[] = [
         'Géré les horaires et formé les nouveaux coanimateurs.',
         'Coanimé des assemblées générales en ligne et en présentiel réunissant plus de 100 participants.',
         'Facilité la prise de décision et géré les résolutions en séance.',
-      ],
-    },
-  },
-  {
-    id: 'krafton',
-    employer: { en: 'Studio KRAFTON Montréal', fr: 'Studio KRAFTON Montréal' },
-    role: { en: 'Gameplay Programmer — C++', fr: 'Programmeur gameplay — C++' },
-    badge: { en: 'Internship · AAA', fr: 'Stage · AAA' },
-    location: { en: 'Montréal, Québec · Hybrid', fr: 'Montréal, Québec · Hybride' },
-    start: { en: 'May 2023', fr: 'Mai 2023' },
-    end: { en: 'Aug 2023', fr: 'Août 2023' },
-    logo: 'assets/images/Krafton.png',
-    summary: {
-      en: 'Implemented C++ gameplay mechanics and Octree-based spatial detection for a AAA game built with Unreal Engine 5.',
-      fr: 'Développement de mécaniques de jeu en C++ et d’un système de détection spatiale par Octree pour un projet AAA sous Unreal Engine 5.',
-    },
-    meta: { en: 'Unreal Engine 5 · Jira · Confluence', fr: 'Unreal Engine 5 · Jira · Confluence' },
-    bullets: {
-      en: [
-        'Implemented gameplay mechanics in C++ and an Octree-based spatial detection system to improve performance.',
-        'Worked with a multidisciplinary Agile team using Jira and Confluence.',
-        'Wrote technical documentation for onboarding.',
-      ],
-      fr: [
-        'Implémenté des mécaniques de jeu en C++ et un système de détection spatiale par Octree pour optimiser les performances.',
-        'Collaboré au sein d’une équipe Agile multidisciplinaire avec Jira et Confluence.',
-        'Rédigé la documentation technique d’intégration.',
       ],
     },
   },

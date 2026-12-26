@@ -1,4 +1,5 @@
 <main id="main" class="blogs-page">
+  <a routerLink="/" class="back-home">← {{ lang === 'fr' ? 'Retour à l’accueil' : 'Back to home' }}</a>
   <p class="eyebrow">{{ tr(copy.writing.eyebrow) }}</p>
   <h1 class="page-title">{{ tr(copy.writing.title) }}</h1>
   <p class="page-description">{{ tr(copy.writing.pageDesc) }}</p>
@@ -11,6 +12,7 @@
           <ng-container *ngIf="post.tags && post.tags.length > 0">
             · {{ post.tags.join(' · ') }}
           </ng-container>
+          <span *ngIf="lang === 'fr'" class="lang-badge">EN</span>
         </p>
         <h2 class="blog-title">{{ post.title }}</h2>
         <p class="blog-excerpt">{{ post.excerpt }}</p>

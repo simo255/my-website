@@ -92,8 +92,10 @@
 }
 
 .theme-toggle {
-  width: 2rem;
-  height: 2rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -126,7 +128,8 @@
 .lang-btn {
   border: none;
   background: transparent;
-  padding: 0.3rem 0.5rem;
+  padding: 0.4rem 0.6rem;
+  min-height: 2rem;
   border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 600;
@@ -150,12 +153,16 @@
 
 .menu-toggle { display: none; }
 
+.nav-mobile-cta {
+  display: none;
+}
+
 @media (max-width: 959px) {
   .menu-toggle {
     display: grid;
     place-items: center;
-    width: 2.25rem;
-    height: 2.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
     color: var(--color-fg);
     background: transparent;
     border: 0;
@@ -166,12 +173,20 @@
     inset: 100% 0 auto;
     background: var(--color-elevated);
     border-bottom: 1px solid var(--color-border);
-    padding: 0.75rem 1rem;
+    padding: 0.75rem 1rem 1rem;
     display: grid;
-    box-shadow: 0 12px 24px #0001;
+    gap: 0.25rem;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.14);
   }
 
   .nav-link { padding: 0.85rem; }
+
+  .nav-mobile-cta {
+    display: inline-flex;
+    justify-content: center;
+    margin-top: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
 }
 
 @media (max-width: 539px) {

@@ -64,8 +64,11 @@
       <a routerLink="/" fragment="projects" class="nav-link" [class.active]="activeSection === 'projects' && !isBlogRoute">
         {{ tr(copy.nav.projects) }}
       </a>
-      <a routerLink="/blogs" class="nav-link" [class.active]="isBlogRoute || activeSection === 'writing'">
+      <a routerLink="/blogs" class="nav-link" [class.active]="isBlogRoute">
         {{ tr(copy.nav.writing) }}
+      </a>
+      <a [href]="'mailto:' + site.email" class="btn btn-primary btn-sm nav-mobile-cta">
+        {{ tr(copy.nav.contactCta) }}
       </a>
     </nav>
   </div>

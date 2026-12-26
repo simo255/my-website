@@ -35,4 +35,9 @@ export class AppComponent {
       window.location.href = `mailto:${this.site.email}`;
     }
   }
+
+  scrollToTop(event: Event): void {
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }

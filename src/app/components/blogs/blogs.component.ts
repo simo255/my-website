@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { BlogService } from '../../services/blogs.service';
 import { LanguageService } from '../../services/language.service';
@@ -16,6 +17,7 @@ import { uiCopy, t } from '../../data/site-data';
 export class BlogsComponent implements OnInit {
   readonly copy = uiCopy;
   readonly langService = inject(LanguageService);
+  private readonly title = inject(Title);
   blogs: Blog[] = [];
 
   constructor(private blogService: BlogService) {}
@@ -29,6 +31,7 @@ export class BlogsComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
+    this.title.setTitle(this.lang === 'fr' ? 'Notes — Mohamed Bennouna' : 'Writing — Mohamed Bennouna');
     this.blogs = await this.blogService.getAll();
   }
 
