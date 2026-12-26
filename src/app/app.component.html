@@ -11,8 +11,8 @@
       </div>
       <div class="footer-actions">
         <button type="button" class="btn btn-primary" (click)="copyEmail()">
-          <ng-container *ngIf="!copied">{{ site.email }}</ng-container>
-          <ng-container *ngIf="copied">✓ {{ tr(copy.hero.copied) }}!</ng-container>
+          <ng-container *ngIf="!copied()">{{ site.email }}</ng-container>
+          <ng-container *ngIf="copied()">✓ {{ tr(copy.hero.copied) }}!</ng-container>
         </button>
         <a class="btn btn-ghost" [href]="site.phoneHref">
           {{ site.phone }}

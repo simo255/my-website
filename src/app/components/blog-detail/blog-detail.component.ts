@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -15,14 +15,15 @@ import { uiCopy, t } from '../../data/site-data';
   imports: [CommonModule, RouterModule, MarkdownModule],
   templateUrl: './blog-detail.component.html',
   styleUrl: './blog-detail.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BlogDetailComponent implements OnInit, OnDestroy {
   readonly copy = uiCopy;
   readonly langService = inject(LanguageService);
   private readonly title = inject(Title);
-  blog: Blog | null = null;
-  others: Blog[] = [];
-  loading = true;
+  readonly blog = signal<Blog | null>(null);
+  readonly others = signal<Blog[]>([]);
+  readonly loading = signal(true);
   private routeSub?: Subscription;
 
   constructor(
@@ -41,22 +42,23 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.routeSub = this.route.paramMap.subscribe(async (params) => {
       const slug = params.get('slug');
-      this.loading = true;
+      this.loading.set(true);
       if (slug) {
-        this.blog = await this.blogService.getBySlug(slug);
+        const found = await this.blogService.getBySlug(slug);
+        this.blog.set(found);
         this.title.setTitle(
-          this.blog
-            ? `${this.blog.title} — Mohamed Bennouna`
+          found
+            ? `${found.title} — Mohamed Bennouna`
             : 'Article not found — Mohamed Bennouna'
         );
         const all = await this.blogService.getAll();
-        this.others = all.filter((b) => b.slug !== slug);
+        this.others.set(all.filter((b) => b.slug !== slug));
       } else {
-        this.blog = null;
-        this.others = [];
+        this.blog.set(null);
+        this.others.set([]);
         this.title.setTitle('Article not found — Mohamed Bennouna');
       }
-      this.loading = false;
+      this.loading.set(false);
       window.scrollTo(0, 0);
     });
   }

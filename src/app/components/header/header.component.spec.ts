@@ -1,0 +1,114 @@
+import { ApplicationRef } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { HeaderComponent } from './header.component';
+import { LanguageService } from '../../services/language.service';
+
+describe('HeaderComponent', () => {
+  let component: HeaderComponent;
+  let fixture: ComponentFixture<HeaderComponent>;
+  let appRef: ApplicationRef;
+  let langService: LanguageService;
+  let originalIntersectionObserver: typeof IntersectionObserver;
+  let capturedSpyCallback: IntersectionObserverCallback | undefined;
+  let sectionEl: HTMLElement;
+
+  beforeEach(async () => {
+    originalIntersectionObserver = window.IntersectionObserver;
+    capturedSpyCallback = undefined;
+
+    sectionEl = document.createElement('section');
+    sectionEl.id = 'experience';
+    document.body.appendChild(sectionEl);
+
+    class MockIntersectionObserver implements IntersectionObserver {
+      readonly root = null;
+      readonly rootMargin = '';
+      readonly thresholds: ReadonlyArray<number> = [];
+      constructor(cb: IntersectionObserverCallback) {
+        capturedSpyCallback = cb;
+      }
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+      takeRecords(): IntersectionObserverEntry[] {
+        return [];
+      }
+    }
+
+    (window as unknown as { IntersectionObserver: typeof IntersectionObserver }).IntersectionObserver =
+      MockIntersectionObserver;
+
+    await TestBed.configureTestingModule({
+      imports: [HeaderComponent],
+      providers: [provideRouter([])],
+    }).compileComponents();
+
+    langService = TestBed.inject(LanguageService);
+    langService.setLang('en');
+    appRef = TestBed.inject(ApplicationRef);
+
+    fixture = TestBed.createComponent(HeaderComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.setupScrollSpy();
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    sectionEl.remove();
+    (window as unknown as { IntersectionObserver: typeof IntersectionObserver }).IntersectionObserver =
+      originalIntersectionObserver;
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('does not trigger template re-evaluation on window:resize or unchanged activeSection', () => {
+    component.activeSection.set('experience');
+    fixture.detectChanges();
+
+    const trSpy = spyOn(component, 'tr').and.callThrough();
+
+    window.dispatchEvent(new Event('resize'));
+    appRef.tick();
+
+    expect(capturedSpyCallback).toBeDefined();
+    capturedSpyCallback!(
+      [
+        {
+          isIntersecting: true,
+          intersectionRatio: 0.8,
+          target: sectionEl,
+        } as unknown as IntersectionObserverEntry,
+      ],
+      {} as IntersectionObserver
+    );
+    appRef.tick();
+
+    expect(trSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it('updates activeSection signal when scroll-spy detects a different section', () => {
+    expect(component.activeSection()).toBe('');
+    expect(capturedSpyCallback).toBeDefined();
+
+    capturedSpyCallback!(
+      [
+        {
+          isIntersecting: true,
+          intersectionRatio: 0.9,
+          target: sectionEl,
+        } as unknown as IntersectionObserverEntry,
+      ],
+      {} as IntersectionObserver
+    );
+    fixture.detectChanges();
+
+    expect(component.activeSection()).toBe('experience');
+    const expLink = fixture.nativeElement.querySelector('a[fragment="experience"]') as HTMLElement;
+    expect(expLink.classList.contains('active')).toBeTrue();
+  });
+});

@@ -24,17 +24,35 @@ export function normalizeBlogDate(value: unknown): string {
   return '';
 }
 
+const dateFormatterCache = new Map<string, Intl.DateTimeFormat>();
+const formattedDateCache = new Map<string, string>();
+
+function getDateFormatter(locale?: string): Intl.DateTimeFormat {
+  const key = locale ?? '';
+  let formatter = dateFormatterCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale ?? 'en-GB', {
+      day: locale ? undefined : 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+    dateFormatterCache.set(key, formatter);
+  }
+  return formatter;
+}
+
 export function formatBlogDate(value: string, locale?: string): string {
   const iso = normalizeBlogDate(value);
   if (!iso) return value;
+  const cacheKey = `${iso}|${locale ?? ''}`;
+  const cached = formattedDateCache.get(cacheKey);
+  if (cached !== undefined) return cached;
   const d = new Date(`${iso}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString(locale ?? 'en-GB', {
-    day: locale ? undefined : 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  const formatted = getDateFormatter(locale).format(d);
+  formattedDateCache.set(cacheKey, formatted);
+  return formatted;
 }
 
 function buildExcerpt(markdownBody: string, maxChars = 140): string {
@@ -93,18 +111,21 @@ export class BlogService {
         ''
       );
 
+      const tags = Array.isArray(attributes.tags)
+        ? attributes.tags
+        : attributes.tags
+        ? String(attributes.tags)
+            .split(',')
+            .map((t: string) => t.trim())
+        : [];
+
       return {
         title,
         slug,
         date: normalizeBlogDate(attributes.date),
         coverImage: attributes.coverImage || '',
-        tags: Array.isArray(attributes.tags)
-          ? attributes.tags
-          : attributes.tags
-          ? String(attributes.tags)
-              .split(',')
-              .map((t: string) => t.trim())
-          : [],
+        tags,
+        tagsLabel: tags.join(' · '),
         excerpt: buildExcerpt(body, 140),
         content: body,
       };

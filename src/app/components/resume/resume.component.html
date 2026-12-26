@@ -194,7 +194,7 @@
 
         <div class="project-footer">
           <div class="project-tags">
-            {{ project.tags.join(' · ') }}
+            {{ project.tagsLabel }}
           </div>
           <button
             *ngIf="project.points?.en?.length"
@@ -222,7 +222,7 @@
         </div>
 
         <ul class="notes-list">
-          <li *ngFor="let post of posts">
+          <li *ngFor="let post of posts()">
             <a [routerLink]="['/blogs', post.slug]" class="note-row">
               <div class="note-main">
                 <h3 class="note-title">{{ post.title }}</h3>
@@ -243,7 +243,7 @@
         <div class="stack-grid">
           <div class="stack-card" *ngFor="let group of skillGroups">
             <p class="stack-label">{{ tr(group.label) }}</p>
-            <p class="stack-items">{{ group.items.join(', ') }}</p>
+            <p class="stack-items">{{ group.itemsLabel }}</p>
           </div>
         </div>
       </div>
@@ -270,13 +270,13 @@
 
           <div *ngIf="ed.courses && ed.courses[lang].length > 0" class="courses-block">
             <button type="button" class="courses-toggle" (click)="toggleCourses()">
-              <span>{{ showCourses ? tr(copy.about.hideCourses) : tr(copy.about.viewCourses) + ' (' + ed.courses[lang].length + ')' }}</span>
-              <svg class="chevron" [class.open]="showCourses" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <span>{{ showCourses() ? tr(copy.about.hideCourses) : tr(copy.about.viewCourses) + ' (' + ed.courses[lang].length + ')' }}</span>
+              <svg class="chevron" [class.open]="showCourses()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
 
-            <div *ngIf="showCourses" class="courses-grid">
+            <div *ngIf="showCourses()" class="courses-grid">
               <div class="course-item" *ngFor="let course of ed.courses[lang]">
                 <span class="course-dot" aria-hidden="true"></span>
                 <span>{{ course }}</span>
@@ -287,10 +287,10 @@
       </div>
   </ng-template>
 
-  <dialog *ngIf="selectedExperience || showEducation" #organizationDialog
+  <dialog *ngIf="selectedExperience() || showEducation()" #organizationDialog
     class="organization-dialog" aria-labelledby="organization-title"
     (click)="organizationDialog.close()" (close)="closeOrganization()">
-    <div *ngIf="selectedExperience as job; else schoolDetails" class="modal-panel" (click)="$event.stopPropagation()">
+    <div *ngIf="selectedExperience() as job; else schoolDetails" class="modal-panel" (click)="$event.stopPropagation()">
       <div class="modal-header">
         <div class="modal-title-group">
           <span *ngIf="job.logo" class="modal-logo-box">
@@ -360,7 +360,7 @@
 
   <!-- PROJECT DETAIL MODAL -->
   <div
-    *ngIf="selectedProject as project"
+    *ngIf="selectedProject() as project"
     class="modal-backdrop"
     (click)="closeProject()"
     role="dialog"
@@ -377,7 +377,7 @@
               <ng-container *ngIf="project.forks"> · {{ project.forks }} forks</ng-container>
             </p>
             <h2 class="modal-role">{{ tr(project.title) }}</h2>
-            <p class="modal-employer">{{ project.tags.join(' · ') }}</p>
+            <p class="modal-employer">{{ project.tagsLabel }}</p>
           </div>
         </div>
         <button type="button" class="modal-close" (click)="closeProject()" [attr.aria-label]="tr(copy.experience.close)">

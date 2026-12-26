@@ -1,4 +1,4 @@
-<main id="main" class="article-container" *ngIf="!loading && blog">
+<main id="main" class="article-container" *ngIf="!loading() && blog() as currentBlog">
   <a routerLink="/blogs" class="back-link">
     <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="m12 19-7-7 7-7" />
@@ -8,22 +8,22 @@
   </a>
 
   <p class="article-meta">
-    {{ formatDate(blog.date) }}
-    <ng-container *ngIf="blog.tags && blog.tags.length > 0">
-      · {{ blog.tags.join(' · ') }}
+    {{ formatDate(currentBlog.date) }}
+    <ng-container *ngIf="currentBlog.tagsLabel">
+      · {{ currentBlog.tagsLabel }}
     </ng-container>
   </p>
 
-  <h1 class="article-title">{{ blog.title }}</h1>
+  <h1 class="article-title">{{ currentBlog.title }}</h1>
 
   <article class="article-body">
-    <markdown class="prose-article" [data]="blog.content"></markdown>
+    <markdown class="prose-article" [data]="currentBlog.content"></markdown>
   </article>
 
-  <aside *ngIf="others.length > 0" class="more-articles">
+  <aside *ngIf="others().length > 0" class="more-articles">
     <p class="more-heading">{{ tr(copy.writing.more) }}</p>
     <ul class="more-links">
-      <li *ngFor="let b of others">
+      <li *ngFor="let b of others()">
         <a [routerLink]="['/blogs', b.slug]" class="other-card">
           <span class="other-title">{{ b.title }}</span>
           <span class="other-date">{{ formatDate(b.date) }}</span>
@@ -33,7 +33,7 @@
   </aside>
 </main>
 
-<main id="main" class="not-found-container" *ngIf="!loading && !blog">
+<main id="main" class="not-found-container" *ngIf="!loading() && !blog()">
   <h1 class="not-found-title">{{ tr(copy.writing.notFoundTitle) }}</h1>
   <p class="not-found-desc">{{ tr(copy.writing.notFoundDesc) }}</p>
   <a routerLink="/blogs" class="btn btn-primary btn-sm">{{ tr(copy.writing.backToWriting) }}</a>
