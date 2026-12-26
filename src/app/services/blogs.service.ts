@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Blog } from '../interface/blog.model';
-import fm from 'front-matter';
+import { parseFrontMatter } from '../utils/front-matter';
 
 export function normalizeBlogDate(value: unknown): string {
   if (!value) return '';
@@ -83,9 +83,15 @@ export class BlogService {
       const markdown = await this.http
         .get(`assets/blogs/${slug}.md`, { responseType: 'text' })
         .toPromise();
-      const parsed = fm<any>(markdown || '');
-      const attributes = parsed.attributes || {};
-      const title = attributes.title || slug;
+      const parsed = parseFrontMatter(markdown || '');
+      const attributes = parsed.attributes;
+      const rawTitle = attributes['title'];
+      const title =
+        typeof rawTitle === 'string' && rawTitle ? rawTitle : slug;
+      const rawCoverImage = attributes['coverImage'];
+      const coverImage =
+        typeof rawCoverImage === 'string' ? rawCoverImage : '';
+      const rawTags = attributes['tags'];
       let body = (parsed.body || '').trim();
 
       body = body.replace(
@@ -96,12 +102,12 @@ export class BlogService {
       return {
         title,
         slug,
-        date: normalizeBlogDate(attributes.date),
-        coverImage: attributes.coverImage || '',
-        tags: Array.isArray(attributes.tags)
-          ? attributes.tags
-          : attributes.tags
-          ? String(attributes.tags)
+        date: normalizeBlogDate(attributes['date']),
+        coverImage,
+        tags: Array.isArray(rawTags)
+          ? rawTags
+          : rawTags
+          ? String(rawTags)
               .split(',')
               .map((t: string) => t.trim())
           : [],

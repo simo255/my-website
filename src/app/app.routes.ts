@@ -1,19 +1,27 @@
-import { RouterModule, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { ResumeComponent } from './components/resume/resume.component';
-import { BlogsComponent } from './components/blogs/blogs.component';
-import { NgModule } from '@angular/core';
-import { BlogDetailComponent } from './components/blog-detail/blog-detail.component';
-import { NotFoundComponent } from './components/not-found/not-found.component';
 
 export const routes: Routes = [
-    { path: '', component: ResumeComponent },
-    { path: 'blogs', component: BlogsComponent },
-    { path: 'blogs/:slug', component: BlogDetailComponent },
-    { path: '**', component: NotFoundComponent }
+  { path: '', component: ResumeComponent },
+  {
+    path: 'blogs',
+    loadComponent: () =>
+      import('./components/blogs/blogs.component').then(
+        (m) => m.BlogsComponent
+      ),
+  },
+  {
+    path: 'blogs/:slug',
+    loadComponent: () =>
+      import('./components/blog-detail/blog-detail.component').then(
+        (m) => m.BlogDetailComponent
+      ),
+  },
+  {
+    path: '**',
+    loadComponent: () =>
+      import('./components/not-found/not-found.component').then(
+        (m) => m.NotFoundComponent
+      ),
+  },
 ];
-
-@NgModule({
-    imports: [RouterModule.forRoot(routes)],
-    exports: [RouterModule]
-})
-export class AppRoutingModule { }

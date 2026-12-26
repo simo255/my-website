@@ -33,4 +33,49 @@ describe('BlogService date handling', () => {
   it('leaves an unrecognized date unchanged instead of rendering Invalid Date', () => {
     expect(formatBlogDate('unknown')).toBe('unknown');
   });
+
+  it('parses empty fields, inline tag arrays, and strips duplicate leading title heading', async () => {
+    const http = {
+      get: () =>
+        of(
+          [
+            '---',
+            'title: Is AI Making Us Lazy?',
+            'date: 2025-07-06',
+            'coverImage: ',
+            'tags: [AI, Society, Critical Thinking]',
+            '---',
+            '',
+            '# Is AI Making Us Lazy?',
+            '',
+            'First paragraph of the post.',
+          ].join('\n'),
+        ),
+    } as unknown as HttpClient;
+
+    const post = await new BlogService(http).getBySlug('ai-is-making-us-lazy');
+
+    expect(post).not.toBeNull();
+    expect(post?.title).toBe('Is AI Making Us Lazy?');
+    expect(post?.date).toBe('2025-07-06');
+    expect(post?.coverImage).toBe('');
+    expect(post?.tags).toEqual(['AI', 'Society', 'Critical Thinking']);
+    expect(post?.content).toBe('First paragraph of the post.');
+    expect(post?.excerpt).toBe('First paragraph of the post.');
+  });
+
+  it('handles missing front-matter blocks gracefully', async () => {
+    const http = {
+      get: () => of('Plain markdown content without front matter.'),
+    } as unknown as HttpClient;
+
+    const post = await new BlogService(http).getBySlug('plain-post');
+
+    expect(post).not.toBeNull();
+    expect(post?.title).toBe('plain-post');
+    expect(post?.date).toBe('');
+    expect(post?.coverImage).toBe('');
+    expect(post?.tags).toEqual([]);
+    expect(post?.content).toBe('Plain markdown content without front matter.');
+  });
 });
