@@ -69,10 +69,10 @@ describe('BlogService date handling', () => {
       get: () => of('Plain markdown content without front matter.'),
     } as unknown as HttpClient;
 
-    const post = await new BlogService(http).getBySlug('plain-post');
+    const post = await new BlogService(http).getBySlug('cc');
 
     expect(post).not.toBeNull();
-    expect(post?.title).toBe('plain-post');
+    expect(post?.title).toBe('cc');
     expect(post?.date).toBe('');
     expect(post?.coverImage).toBe('');
     expect(post?.tags).toEqual([]);
