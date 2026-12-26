@@ -226,8 +226,8 @@
           <li *ngFor="let post of posts">
             <a [routerLink]="['/blogs', post.slug]" class="note-row">
               <div class="note-main">
-                <h3 class="note-title">{{ post.title }}</h3>
-                <p class="note-excerpt">{{ post.excerpt }}</p>
+                <h3 class="note-title" lang="en">{{ post.title }}</h3>
+                <p class="note-excerpt" lang="en">{{ post.excerpt }}</p>
               </div>
               <span class="note-date">{{ formatDate(post.date) }}</span>
             </a>
