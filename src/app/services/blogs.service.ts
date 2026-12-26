@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { Blog } from '../interface/blog.model';
 import fm from 'front-matter';
 
@@ -62,56 +63,111 @@ function escapeRegExp(value: string) {
 @Injectable({ providedIn: 'root' })
 export class BlogService {
   private blogSlugs = ['ai-is-making-us-lazy', 'cc', 'investing-beginner'];
+  private readonly blogCache = new Map<string, Blog>();
+  private readonly inFlightBySlug = new Map<string, Promise<Blog | null>>();
+  private allBlogsCache: Blog[] | null = null;
+  private inFlightAll: Promise<Blog[]> | null = null;
 
   constructor(private http: HttpClient) {}
 
   async getAll(): Promise<Blog[]> {
-    const blogs: Blog[] = [];
-
-    for (const slug of this.blogSlugs) {
-      const blog = await this.getBySlug(slug);
-      if (blog) blogs.push(blog);
+    if (this.allBlogsCache !== null) {
+      return [...this.allBlogsCache];
     }
 
-    return blogs.sort(
-      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-    );
+    if (this.inFlightAll !== null) {
+      return this.inFlightAll;
+    }
+
+    let settled = false;
+    const request = (async (): Promise<Blog[]> => {
+      try {
+        const results = await Promise.all(
+          this.blogSlugs.map((slug) => this.getBySlug(slug))
+        );
+        const blogs = results
+          .filter((blog): blog is Blog => blog !== null)
+          .sort(
+            (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+          );
+
+        if (blogs.length === this.blogSlugs.length) {
+          this.allBlogsCache = blogs;
+        }
+
+        return [...blogs];
+      } finally {
+        settled = true;
+        this.inFlightAll = null;
+      }
+    })();
+
+    if (!settled) {
+      this.inFlightAll = request;
+    }
+
+    return request;
   }
 
   async getBySlug(slug: string): Promise<Blog | null> {
-    try {
-      const markdown = await this.http
-        .get(`assets/blogs/${slug}.md`, { responseType: 'text' })
-        .toPromise();
-      const parsed = fm<any>(markdown || '');
-      const attributes = parsed.attributes || {};
-      const title = attributes.title || slug;
-      let body = (parsed.body || '').trim();
-
-      body = body.replace(
-        new RegExp(`^#\\s+${escapeRegExp(title)}\\s*\\n+`, 'i'),
-        ''
-      );
-
-      return {
-        title,
-        slug,
-        date: normalizeBlogDate(attributes.date),
-        coverImage: attributes.coverImage || '',
-        tags: Array.isArray(attributes.tags)
-          ? attributes.tags
-          : attributes.tags
-          ? String(attributes.tags)
-              .split(',')
-              .map((t: string) => t.trim())
-          : [],
-        excerpt: buildExcerpt(body, 140),
-        content: body,
-      };
-    } catch (e) {
-      console.error('Blog not found:', slug, e);
-      return null;
+    const cached = this.blogCache.get(slug);
+    if (cached) {
+      return cached;
     }
+
+    const inFlight = this.inFlightBySlug.get(slug);
+    if (inFlight) {
+      return inFlight;
+    }
+
+    let settled = false;
+    const request = (async (): Promise<Blog | null> => {
+      try {
+        const markdown = await firstValueFrom(
+          this.http.get(`assets/blogs/${slug}.md`, { responseType: 'text' })
+        );
+        const parsed = fm<any>(markdown || '');
+        const attributes = parsed.attributes || {};
+        const title = attributes.title || slug;
+        let body = (parsed.body || '').trim();
+
+        body = body.replace(
+          new RegExp(`^#\\s+${escapeRegExp(title)}\\s*\\n+`, 'i'),
+          ''
+        );
+
+        const blog: Blog = {
+          title,
+          slug,
+          date: normalizeBlogDate(attributes.date),
+          coverImage: attributes.coverImage || '',
+          tags: Array.isArray(attributes.tags)
+            ? attributes.tags
+            : attributes.tags
+            ? String(attributes.tags)
+                .split(',')
+                .map((t: string) => t.trim())
+            : [],
+          excerpt: buildExcerpt(body, 140),
+          content: body,
+        };
+
+        this.blogCache.set(slug, blog);
+        return blog;
+      } catch (e) {
+        console.error('Blog not found:', slug, e);
+        return null;
+      } finally {
+        settled = true;
+        this.inFlightBySlug.delete(slug);
+      }
+    })();
+
+    if (!settled) {
+      this.inFlightBySlug.set(slug, request);
+    }
+
+    return request;
   }
 
   formatDate(iso: string, locale: string = 'en-CA'): string {

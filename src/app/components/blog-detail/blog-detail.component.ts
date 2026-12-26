@@ -24,6 +24,7 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
   others: Blog[] = [];
   loading = true;
   private routeSub?: Subscription;
+  private requestId = 0;
 
   constructor(
     private route: ActivatedRoute,
@@ -39,29 +40,53 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.routeSub = this.route.paramMap.subscribe(async (params) => {
+    this.routeSub = this.route.paramMap.subscribe((params) => {
+      const currentRequestId = ++this.requestId;
       const slug = params.get('slug');
       this.loading = true;
-      if (slug) {
-        this.blog = await this.blogService.getBySlug(slug);
-        this.title.setTitle(
-          this.blog
-            ? `${this.blog.title} — Mohamed Bennouna`
-            : 'Article not found — Mohamed Bennouna'
-        );
-        const all = await this.blogService.getAll();
-        this.others = all.filter((b) => b.slug !== slug);
-      } else {
+      this.others = [];
+
+      if (!slug) {
         this.blog = null;
-        this.others = [];
         this.title.setTitle('Article not found — Mohamed Bennouna');
+        this.loading = false;
+        window.scrollTo(0, 0);
+        return;
       }
-      this.loading = false;
-      window.scrollTo(0, 0);
+
+      void this.loadArticle(slug, currentRequestId);
     });
   }
 
+  private async loadArticle(slug: string, currentRequestId: number): Promise<void> {
+    const blog = await this.blogService.getBySlug(slug);
+    if (currentRequestId !== this.requestId) {
+      return;
+    }
+
+    this.blog = blog;
+    this.title.setTitle(
+      this.blog
+        ? `${this.blog.title} — Mohamed Bennouna`
+        : 'Article not found — Mohamed Bennouna'
+    );
+    this.loading = false;
+    window.scrollTo(0, 0);
+
+    if (!this.blog) {
+      return;
+    }
+
+    const all = await this.blogService.getAll();
+    if (currentRequestId !== this.requestId) {
+      return;
+    }
+
+    this.others = all.filter((b) => b.slug !== slug);
+  }
+
   ngOnDestroy(): void {
+    this.requestId++;
     this.routeSub?.unsubscribe();
   }
 
