@@ -246,15 +246,13 @@
     text-underline-offset: 0.2em;
   }
 
+  &:is(:hover, :focus-visible) .org-logo-frame {
+    opacity: 1;
+  }
+
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
-  opacity: 0.82;
-  transition: opacity 160ms ease;
-
-  &:hover {
-    opacity: 1;
-  }
 }
 
 .org-logo-frame {
@@ -269,6 +267,12 @@
   justify-content: center;
   overflow: hidden;
   flex-shrink: 0;
+  opacity: 0.88;
+  transition: opacity 160ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 .org-logo {
