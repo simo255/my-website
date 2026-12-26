@@ -143,7 +143,7 @@
         </div>
       </div>
 
-      <ng-container *ngTemplateOutlet="educationCards"></ng-container>
+      <ng-container *ngTemplateOutlet="educationCards; context: { idPrefix: 'about-edu' }"></ng-container>
     </div>
   </section>
 
@@ -183,7 +183,7 @@
               target="_blank"
               rel="noopener noreferrer"
               class="project-link"
-              [attr.aria-label]="tr(copy.projects.viewRepo)"
+              [attr.aria-label]="tr(copy.projects.repoLinkPrefix) + ' ' + tr(project.title)"
             >
               ↗
             </a>
@@ -251,9 +251,9 @@
     </div>
   </section>
 
-  <ng-template #educationCards>
+  <ng-template #educationCards let-idPrefix="idPrefix">
       <div class="edu-stack">
-        <article class="edu-card" *ngFor="let ed of education">
+        <article class="edu-card" *ngFor="let ed of education; let idx = index">
           <div class="edu-card-header">
             <div class="edu-brand">
               <span class="edu-logo-box">
@@ -270,17 +270,25 @@
           <p class="edu-summary">{{ tr(ed.summary) }}</p>
 
           <div *ngIf="ed.courses && ed.courses[lang].length > 0" class="courses-block">
-            <button type="button" class="courses-toggle" (click)="toggleCourses()">
+            <button
+              type="button"
+              class="courses-toggle"
+              [attr.aria-expanded]="showCourses"
+              [attr.aria-controls]="(idPrefix || 'edu') + '-courses-' + idx"
+              (click)="toggleCourses()"
+            >
               <span>{{ showCourses ? tr(copy.about.hideCourses) : tr(copy.about.viewCourses) + ' (' + ed.courses[lang].length + ')' }}</span>
-              <svg class="chevron" [class.open]="showCourses" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="chevron" [class.open]="showCourses" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
 
-            <div *ngIf="showCourses" class="courses-grid">
-              <div class="course-item" *ngFor="let course of ed.courses[lang]">
-                <span class="course-dot" aria-hidden="true"></span>
-                <span>{{ course }}</span>
+            <div [id]="(idPrefix || 'edu') + '-courses-' + idx" [hidden]="!showCourses">
+              <div *ngIf="showCourses" class="courses-grid">
+                <div class="course-item" *ngFor="let course of ed.courses[lang]">
+                  <span class="course-dot" aria-hidden="true"></span>
+                  <span>{{ course }}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -353,7 +361,7 @@
             [attr.aria-label]="tr(copy.experience.close)">×</button>
         </div>
         <div class="modal-body">
-          <ng-container *ngTemplateOutlet="educationCards"></ng-container>
+          <ng-container *ngTemplateOutlet="educationCards; context: { idPrefix: 'dialog-edu' }"></ng-container>
         </div>
       </div>
     </ng-template>

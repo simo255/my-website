@@ -223,4 +223,19 @@ describe('BlogDetailComponent', () => {
     expect(component.blog).toBeNull();
     expect(fixture.nativeElement.querySelector('main.not-found-container')).not.toBeNull();
   });
+
+  it('should mark the decorative back-icon SVG as aria-hidden="true"', async () => {
+    blogServiceSpy.getBySlug.and.returnValue(Promise.resolve(postA));
+    blogServiceSpy.getAll.and.returnValue(Promise.resolve([]));
+
+    fixture = TestBed.createComponent(BlogDetailComponent);
+    fixture.detectChanges();
+    await flushMicrotasks();
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const backIcon = el.querySelector('svg.back-icon');
+    expect(backIcon).toBeTruthy();
+    expect(backIcon?.getAttribute('aria-hidden')).toBe('true');
+  });
 });

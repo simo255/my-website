@@ -8,16 +8,24 @@
 
     <nav #navigation id="navigation" class="nav" [class.open]="menuOpen" (click)="menuOpen = false"
       [attr.aria-label]="lang === 'fr' ? 'Navigation principale' : 'Primary navigation'">
-      <a routerLink="/" fragment="experience" class="nav-link" [class.active]="activeSection === 'experience' && !isBlogRoute">
+      <a routerLink="/" fragment="experience" class="nav-link"
+        [class.active]="activeSection === 'experience' && !isBlogRoute"
+        [attr.aria-current]="activeSection === 'experience' && !isBlogRoute ? 'location' : null">
         {{ tr(copy.nav.experience) }}
       </a>
-      <a routerLink="/" fragment="about" class="nav-link" [class.active]="activeSection === 'about' && !isBlogRoute">
+      <a routerLink="/" fragment="about" class="nav-link"
+        [class.active]="activeSection === 'about' && !isBlogRoute"
+        [attr.aria-current]="activeSection === 'about' && !isBlogRoute ? 'location' : null">
         {{ tr(copy.nav.about) }}
       </a>
-      <a routerLink="/" fragment="projects" class="nav-link" [class.active]="activeSection === 'projects' && !isBlogRoute">
+      <a routerLink="/" fragment="projects" class="nav-link"
+        [class.active]="activeSection === 'projects' && !isBlogRoute"
+        [attr.aria-current]="activeSection === 'projects' && !isBlogRoute ? 'location' : null">
         {{ tr(copy.nav.projects) }}
       </a>
-      <a routerLink="/blogs" class="nav-link" [class.active]="isBlogRoute">
+      <a routerLink="/blogs" class="nav-link"
+        [class.active]="isBlogRoute"
+        [attr.aria-current]="isBlogRoute ? 'page' : null">
         {{ tr(copy.nav.writing) }}
       </a>
       <a [href]="'mailto:' + site.email" class="btn btn-primary btn-sm nav-mobile-cta">
@@ -42,11 +50,12 @@
         </svg>
       </button>
 
-      <div class="lang-toggle" role="group" aria-label="Language switcher">
+      <div class="lang-toggle" role="group" [attr.aria-label]="tr(copy.nav.languageSwitcher)">
         <button
           type="button"
           class="lang-btn"
           [class.active]="lang === 'en'"
+          [attr.aria-pressed]="lang === 'en'"
           (click)="langService.setLang('en')"
         >
           EN
@@ -55,6 +64,7 @@
           type="button"
           class="lang-btn"
           [class.active]="lang === 'fr'"
+          [attr.aria-pressed]="lang === 'fr'"
           (click)="langService.setLang('fr')"
         >
           FR
@@ -62,7 +72,7 @@
       </div>
 
       <button #menuButton class="menu-toggle" type="button" aria-controls="navigation"
-        [attr.aria-expanded]="menuOpen" aria-label="Menu" (click)="toggleMenu()">
+        [attr.aria-expanded]="menuOpen" [attr.aria-label]="tr(copy.nav.menu)" (click)="toggleMenu()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path [attr.d]="menuOpen ? 'M5 5L19 19M19 5L5 19' : 'M3 6H21M3 12H21M3 18H21'" />
         </svg>
