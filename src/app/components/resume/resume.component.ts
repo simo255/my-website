@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, ViewChild, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, ViewChild, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import {
@@ -44,6 +44,14 @@ export class ResumeComponent implements OnInit, AfterViewInit, OnDestroy {
     ref?.nativeElement.showModal();
   }
 
+  @ViewChild('projectDialog')
+  set projectDialog(ref: ElementRef<HTMLDialogElement> | undefined) {
+    const dialog = ref?.nativeElement;
+    if (dialog && !dialog.open && typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    }
+  }
+
   selectedExperience: Experience | null = null;
   selectedProject: Project | null = null;
   readonly multiBot = projects.find(project => project.title.en === 'multiBot');
@@ -71,13 +79,6 @@ export class ResumeComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.revealObserver?.disconnect();
     this.unlockBodyScroll();
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscapeKey(): void {
-    if (this.selectedProject) {
-      this.closeProject();
-    }
   }
 
   toggleCourses(): void {
