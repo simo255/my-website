@@ -25,7 +25,7 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
   others: Blog[] = [];
   loading = true;
   private routeSub?: Subscription;
-  private loadRequestId = 0;
+  private requestId = 0;
   private destroyed = false;
 
   constructor(
@@ -42,34 +42,58 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.routeSub = this.route.paramMap.subscribe(async (params) => {
-      const requestId = ++this.loadRequestId;
+    this.routeSub = this.route.paramMap.subscribe((params) => {
+      const currentRequestId = ++this.requestId;
       const slug = params.get('slug');
       const currentPath = this.getCurrentRoutePath();
       this.loading = true;
-      if (slug) {
-        const blog = await this.blogService.getBySlug(slug);
-        if (this.destroyed || requestId !== this.loadRequestId) return;
-        this.blog = blog;
-        this.updateArticleTitle(
-          blog ? blog.title : uiCopy.writing.notFoundTitle,
-          currentPath
-        );
-        const all = await this.blogService.getAll();
-        if (this.destroyed || requestId !== this.loadRequestId) return;
-        this.others = all.filter((b) => b.slug !== slug);
-      } else {
+      this.others = [];
+
+      if (!slug) {
         this.blog = null;
-        this.others = [];
         this.updateArticleTitle(uiCopy.writing.notFoundTitle, currentPath);
+        this.loading = false;
+        window.scrollTo(0, 0);
+        return;
       }
-      this.loading = false;
-      window.scrollTo(0, 0);
+
+      void this.loadArticle(slug, currentRequestId, currentPath);
     });
+  }
+
+  private async loadArticle(
+    slug: string,
+    currentRequestId: number,
+    currentPath: string
+  ): Promise<void> {
+    const blog = await this.blogService.getBySlug(slug);
+    if (this.destroyed || currentRequestId !== this.requestId) {
+      return;
+    }
+
+    this.blog = blog;
+    this.updateArticleTitle(
+      blog ? blog.title : uiCopy.writing.notFoundTitle,
+      currentPath
+    );
+    this.loading = false;
+    window.scrollTo(0, 0);
+
+    if (!this.blog) {
+      return;
+    }
+
+    const all = await this.blogService.getAll();
+    if (this.destroyed || currentRequestId !== this.requestId) {
+      return;
+    }
+
+    this.others = all.filter((b) => b.slug !== slug);
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.requestId++;
     this.routeSub?.unsubscribe();
   }
 
