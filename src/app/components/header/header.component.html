@@ -6,6 +6,25 @@
       <span class="brand-text">{{ site.name }}</span>
     </a>
 
+    <nav #navigation id="navigation" class="nav" [class.open]="menuOpen()" (click)="menuOpen.set(false)"
+      [attr.aria-label]="lang === 'fr' ? 'Navigation principale' : 'Primary navigation'">
+      <a routerLink="/" fragment="experience" class="nav-link" [class.active]="activeSection() === 'experience' && !isBlogRoute()">
+        {{ tr(copy.nav.experience) }}
+      </a>
+      <a routerLink="/" fragment="about" class="nav-link" [class.active]="activeSection() === 'about' && !isBlogRoute()">
+        {{ tr(copy.nav.about) }}
+      </a>
+      <a routerLink="/" fragment="projects" class="nav-link" [class.active]="activeSection() === 'projects' && !isBlogRoute()">
+        {{ tr(copy.nav.projects) }}
+      </a>
+      <a routerLink="/blogs" class="nav-link" [class.active]="isBlogRoute()">
+        {{ tr(copy.nav.writing) }}
+      </a>
+      <a [href]="'mailto:' + site.email" class="btn btn-primary btn-sm nav-mobile-cta">
+        {{ tr(copy.nav.contactCta) }}
+      </a>
+    </nav>
+
     <div class="header-right">
       <button
         type="button"
@@ -43,7 +62,7 @@
       </div>
 
       <button #menuButton class="menu-toggle" type="button" aria-controls="navigation"
-        [attr.aria-expanded]="menuOpen()" aria-label="Menu" (click)="menuOpen.set(!menuOpen())">
+        [attr.aria-expanded]="menuOpen()" aria-label="Menu" (click)="toggleMenu()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path [attr.d]="menuOpen() ? 'M5 5L19 19M19 5L5 19' : 'M3 6H21M3 12H21M3 18H21'" />
         </svg>
@@ -52,24 +71,5 @@
         {{ tr(copy.nav.contactCta) }}
       </a>
     </div>
-
-    <nav id="navigation" class="nav" [class.open]="menuOpen()" (click)="menuOpen.set(false)"
-      [attr.aria-label]="lang === 'fr' ? 'Navigation principale' : 'Primary navigation'">
-      <a routerLink="/" fragment="experience" class="nav-link" [class.active]="activeSection() === 'experience' && !isBlogRoute()">
-        {{ tr(copy.nav.experience) }}
-      </a>
-      <a routerLink="/" fragment="about" class="nav-link" [class.active]="activeSection() === 'about' && !isBlogRoute()">
-        {{ tr(copy.nav.about) }}
-      </a>
-      <a routerLink="/" fragment="projects" class="nav-link" [class.active]="activeSection() === 'projects' && !isBlogRoute()">
-        {{ tr(copy.nav.projects) }}
-      </a>
-      <a routerLink="/blogs" class="nav-link" [class.active]="isBlogRoute()">
-        {{ tr(copy.nav.writing) }}
-      </a>
-      <a [href]="'mailto:' + site.email" class="btn btn-primary btn-sm nav-mobile-cta">
-        {{ tr(copy.nav.contactCta) }}
-      </a>
-    </nav>
   </div>
 </header>

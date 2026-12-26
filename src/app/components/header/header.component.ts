@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, NgZone, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
@@ -19,12 +19,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
   readonly copy = uiCopy;
   readonly langService = inject(LanguageService);
   readonly themeService = inject(ThemeService);
+  @ViewChild('navigation') private navigation?: ElementRef<HTMLElement>;
+
   private readonly router = inject(Router);
   private readonly ngZone = inject(NgZone);
   private routerSub?: Subscription;
   private observer?: IntersectionObserver;
   private resizeTimer?: ReturnType<typeof setTimeout>;
   private spyTimer?: ReturnType<typeof setTimeout>;
+  private menuFocusTimer?: ReturnType<typeof setTimeout>;
 
   readonly menuOpen = signal(false);
   readonly activeSection = signal('');
@@ -65,7 +68,27 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.scheduleScrollSpy(120);
   }
 
+  toggleMenu(): void {
+    const nextOpen = !this.menuOpen();
+    this.menuOpen.set(nextOpen);
+    if (this.menuFocusTimer !== undefined) {
+      clearTimeout(this.menuFocusTimer);
+      this.menuFocusTimer = undefined;
+    }
+    if (nextOpen) {
+      this.menuFocusTimer = setTimeout(() => {
+        this.menuFocusTimer = undefined;
+        if (this.menuOpen()) {
+          this.navigation?.nativeElement.querySelector<HTMLElement>('.nav-link')?.focus();
+        }
+      }, 0);
+    }
+  }
+
   ngOnDestroy(): void {
+    if (this.menuFocusTimer !== undefined) {
+      clearTimeout(this.menuFocusTimer);
+    }
     this.routerSub?.unsubscribe();
     this.observer?.disconnect();
     if (this.resizeTimer !== undefined) {

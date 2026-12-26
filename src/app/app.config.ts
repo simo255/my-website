@@ -1,9 +1,10 @@
 import { ApplicationConfig, importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
+import { provideRouter, TitleStrategy, withInMemoryScrolling } from '@angular/router';
 import { MarkdownModule } from 'ngx-markdown';
 
 import { routes } from './app.routes';
+import { LocalizedTitleStrategy } from './services/localized-title.strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -16,6 +17,7 @@ export const appConfig: ApplicationConfig = {
         anchorScrolling: 'enabled',
       })
     ),
+    { provide: TitleStrategy, useClass: LocalizedTitleStrategy },
     importProvidersFrom(MarkdownModule.forRoot()),
   ],
 };
