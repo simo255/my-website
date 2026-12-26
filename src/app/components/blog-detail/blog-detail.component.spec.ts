@@ -1,11 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, ParamMap, convertToParamMap, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  ParamMap,
+  TitleStrategy,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { importProvidersFrom } from '@angular/core';
 import { MarkdownModule } from 'ngx-markdown';
 import { BehaviorSubject } from 'rxjs';
 import { BlogDetailComponent } from './blog-detail.component';
 import { BlogService } from '../../services/blogs.service';
+import { LanguageService } from '../../services/language.service';
+import { LocalizedTitleStrategy } from '../../services/localized-title.strategy';
 import { Blog } from '../../interface/blog.model';
 
 function createDeferred<T>() {
@@ -57,6 +65,7 @@ describe('BlogDetailComponent', () => {
   };
 
   beforeEach(async () => {
+    localStorage.removeItem('mb-site-lang');
     paramMap$ = new BehaviorSubject<ParamMap>(convertToParamMap({ slug: 'post-a' }));
     blogServiceSpy = jasmine.createSpyObj<BlogService>('BlogService', [
       'getBySlug',
@@ -70,13 +79,25 @@ describe('BlogDetailComponent', () => {
       imports: [BlogDetailComponent],
       providers: [
         provideRouter([]),
+        { provide: TitleStrategy, useClass: LocalizedTitleStrategy },
         importProvidersFrom(MarkdownModule.forRoot()),
-        { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            paramMap: paramMap$.asObservable(),
+            snapshot: { pathFromRoot: [] },
+          },
+        },
         { provide: BlogService, useValue: blogServiceSpy },
       ],
     }).compileComponents();
 
+    TestBed.inject(LanguageService).setLang('en');
     titleService = TestBed.inject(Title);
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('mb-site-lang');
   });
 
   it('sets loading = false and renders article-container as soon as getBySlug resolves, before getAll finishes', async () => {
