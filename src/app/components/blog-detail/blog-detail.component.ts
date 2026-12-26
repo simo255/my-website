@@ -1,11 +1,11 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
-import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule, TitleStrategy } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MarkdownModule } from 'ngx-markdown';
 import { Subscription } from 'rxjs';
 import { BlogService } from '../../services/blogs.service';
 import { LanguageService } from '../../services/language.service';
+import { LocalizedTitleStrategy } from '../../services/localized-title.strategy';
 import { Blog } from '../../interface/blog.model';
 import { uiCopy, t } from '../../data/site-data';
 
@@ -19,11 +19,13 @@ import { uiCopy, t } from '../../data/site-data';
 export class BlogDetailComponent implements OnInit, OnDestroy {
   readonly copy = uiCopy;
   readonly langService = inject(LanguageService);
-  private readonly title = inject(Title);
+  private readonly titleStrategy = inject(TitleStrategy);
   blog: Blog | null = null;
   others: Blog[] = [];
   loading = true;
   private routeSub?: Subscription;
+  private loadRequestId = 0;
+  private destroyed = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -40,21 +42,25 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.routeSub = this.route.paramMap.subscribe(async (params) => {
+      const requestId = ++this.loadRequestId;
       const slug = params.get('slug');
+      const currentPath = this.getCurrentRoutePath();
       this.loading = true;
       if (slug) {
-        this.blog = await this.blogService.getBySlug(slug);
-        this.title.setTitle(
-          this.blog
-            ? `${this.blog.title} — Mohamed Bennouna`
-            : 'Article not found — Mohamed Bennouna'
+        const blog = await this.blogService.getBySlug(slug);
+        if (this.destroyed || requestId !== this.loadRequestId) return;
+        this.blog = blog;
+        this.updateArticleTitle(
+          blog ? blog.title : uiCopy.writing.notFoundTitle,
+          currentPath
         );
         const all = await this.blogService.getAll();
+        if (this.destroyed || requestId !== this.loadRequestId) return;
         this.others = all.filter((b) => b.slug !== slug);
       } else {
         this.blog = null;
         this.others = [];
-        this.title.setTitle('Article not found — Mohamed Bennouna');
+        this.updateArticleTitle(uiCopy.writing.notFoundTitle, currentPath);
       }
       this.loading = false;
       window.scrollTo(0, 0);
@@ -62,7 +68,24 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.routeSub?.unsubscribe();
+  }
+
+  private getCurrentRoutePath(): string {
+    const segments = this.route.snapshot.pathFromRoot
+      .flatMap((r) => r.url)
+      .map((s) => s.path);
+    return `/${segments.join('/')}`;
+  }
+
+  private updateArticleTitle(
+    title: string | { en: string; fr: string },
+    routePath: string
+  ): void {
+    if (this.titleStrategy instanceof LocalizedTitleStrategy) {
+      this.titleStrategy.setDynamicTitle(title, routePath);
+    }
   }
 
   formatDate(iso: string): string {
