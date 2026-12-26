@@ -57,6 +57,7 @@
   --color-muted: var(--muted-light);
   --color-subtle: var(--subtle-light);
   --color-accent: var(--accent-light);
+  --color-focus-ring: #2563eb;
   --color-accent-soft: var(--accent-soft-light);
   --color-accent-fg: #ffffff;
   --color-emerald: #16a34a;
@@ -112,6 +113,7 @@
     --color-muted: var(--muted-dark);
     --color-subtle: var(--subtle-dark);
     --color-accent: var(--accent-dark);
+    --color-focus-ring: #60a5fa;
     --color-accent-soft: var(--accent-soft-dark);
     --color-emerald-soft: var(--emerald-soft-dark);
     --color-emerald-icon: #34d399;
@@ -137,6 +139,7 @@
     --color-muted: light-dark(var(--muted-light), var(--muted-dark));
     --color-subtle: light-dark(var(--subtle-light), var(--subtle-dark));
     --color-accent: light-dark(var(--accent-light), var(--accent-dark));
+    --color-focus-ring: light-dark(#2563eb, #60a5fa);
     --color-accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
     --color-emerald-soft: light-dark(var(--emerald-soft-light), var(--emerald-soft-dark));
     --color-emerald-icon: light-dark(#059669, #34d399);
@@ -191,6 +194,14 @@ button:not(:disabled),
 a {
   color: inherit;
   text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -275,11 +286,6 @@ p {
   cursor: pointer;
   text-decoration: none;
   line-height: 1;
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
-  }
 
   &:active {
     transform: scale(0.98);

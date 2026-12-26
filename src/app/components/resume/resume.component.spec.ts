@@ -138,4 +138,16 @@ describe('ResumeComponent', () => {
     fixture.detectChanges();
     expect(el.textContent).toContain('Télécharger le CV');
   });
+
+  it('should render organization strip buttons at full opacity at rest', () => {
+    const orgItems = fixture.nativeElement.querySelectorAll('.org-item') as NodeListOf<HTMLElement>;
+    expect(orgItems.length).toBe(component.organizations.length);
+
+    orgItems.forEach((button) => {
+      expect(getComputedStyle(button).opacity).toBe('1');
+      const orgName = button.querySelector('.org-name') as HTMLElement | null;
+      expect(orgName).toBeTruthy();
+      expect(getComputedStyle(orgName!).opacity).toBe('1');
+    });
+  });
 });

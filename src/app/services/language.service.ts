@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, effect, signal } from '@angular/core';
 
 export type Lang = 'en' | 'fr';
 
@@ -6,6 +6,15 @@ export type Lang = 'en' | 'fr';
 export class LanguageService {
   private readonly storageKey = 'mb-site-lang';
   readonly lang = signal<Lang>(this.loadInitialLang());
+
+  constructor() {
+    effect(() => {
+      const current = this.lang();
+      if (typeof document !== 'undefined') {
+        document.documentElement.lang = current;
+      }
+    });
+  }
 
   private loadInitialLang(): Lang {
     try {
@@ -23,9 +32,6 @@ export class LanguageService {
       localStorage.setItem(this.storageKey, next);
     } catch {
       // ignore storage errors
-    }
-    if (typeof document !== 'undefined') {
-      document.documentElement.lang = next;
     }
   }
 

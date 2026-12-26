@@ -10,7 +10,7 @@ describe('BlogService date handling', () => {
           `---\ntitle: A note\ndate: ${date}\ntags: [AI]\n---\n\nA short note.`,
         ),
     } as unknown as HttpClient;
-    return new BlogService(http).getBySlug('a-note');
+    return new BlogService(http).getBySlug('cc');
   }
 
   it('preserves the calendar day of an unquoted YAML date', async () => {
@@ -92,7 +92,49 @@ describe('BlogService date handling', () => {
       get: () =>
         of(`---\ntitle: Tagged\ndate: 2025-07-06\ntags: [AI, Finance, Systems]\n---\n\nBody text.`),
     } as unknown as HttpClient;
-    const post = await new BlogService(http).getBySlug('tagged');
+    const post = await new BlogService(http).getBySlug('cc');
     expect(post?.tagsLabel).toBe('AI · Finance · Systems');
+  });
+});
+
+describe('BlogService slug validation', () => {
+  it('rejects traversal, query, fragment, backslash, and unknown slugs without calling HttpClient.get', async () => {
+    const getSpy = jasmine.createSpy('get');
+    const http = { get: getSpy } as unknown as HttpClient;
+    const service = new BlogService(http);
+
+    const invalidSlugs = [
+      '../resume.json?marker=cspt-check',
+      '../other#frag',
+      '..\\resume.json',
+      'unknown-slug',
+      'CC',
+      '',
+    ];
+
+    for (const slug of invalidSlugs) {
+      const result = await service.getBySlug(slug);
+      expect(result).toBeNull();
+    }
+
+    expect(getSpy).not.toHaveBeenCalled();
+  });
+
+  it('fetches markdown for an allowlisted slug', async () => {
+    const getSpy = jasmine
+      .createSpy('get')
+      .and.returnValue(
+        of('---\ntitle: Valid Post\ndate: 2025-07-06\ntags: [AI]\n---\n\nBody.'),
+      );
+    const http = { get: getSpy } as unknown as HttpClient;
+    const service = new BlogService(http);
+
+    const result = await service.getBySlug('cc');
+
+    expect(getSpy).toHaveBeenCalledOnceWith('assets/blogs/cc.md', {
+      responseType: 'text',
+    });
+    expect(result?.slug).toBe('cc');
+    expect(result?.title).toBe('Valid Post');
   });
 });
