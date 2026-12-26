@@ -6,10 +6,10 @@ import { BlogDetailComponent } from './components/blog-detail/blog-detail.compon
 import { NotFoundComponent } from './components/not-found/not-found.component';
 
 export const routes: Routes = [
-    { path: '', component: ResumeComponent },
-    { path: 'blogs', component: BlogsComponent },
-    { path: 'blogs/:slug', component: BlogDetailComponent },
-    { path: '**', component: NotFoundComponent }
+    { path: '', component: ResumeComponent, title: 'home' },
+    { path: 'blogs', component: BlogsComponent, title: 'blogs' },
+    { path: 'blogs/:slug', component: BlogDetailComponent, title: 'blogDetail' },
+    { path: '**', component: NotFoundComponent, title: 'notFound' }
 ];
 
 @NgModule({

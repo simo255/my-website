@@ -31,7 +31,12 @@ describe('BlogDetailComponent', () => {
         { provide: BlogService, useValue: mockBlogService },
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({ slug: 'sample-post' })) },
+          useValue: {
+            paramMap: of(convertToParamMap({ slug: 'sample-post' })),
+            snapshot: {
+              pathFromRoot: [{ url: [{ path: 'blogs' }, { path: 'sample-post' }] }],
+            },
+          },
         },
       ],
     }).compileComponents();
